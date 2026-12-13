@@ -22,16 +22,17 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var hasCompletedOnboarding: Bool
     public var customAliases: [String: String]
     public var lastKnownZones: [String: MenuBarZone]
+    public var customItemOrder: [String]
     public var recentItemIDs: [String]
 
     public init(
         schemaVersion: Int = AppConfig.currentSchemaVersion,
         launchAtLogin: Bool = false,
         indicatorStyle: IndicatorStyle = .chevron,
-        hoverExpandEnabled: Bool = true,
-        hoverDelayMilliseconds: Int = 220,
-        scrollExpandEnabled: Bool = true,
-        autoCollapseSeconds: Int = 5,
+        hoverExpandEnabled: Bool = false,
+        hoverDelayMilliseconds: Int = 350,
+        scrollExpandEnabled: Bool = false,
+        autoCollapseSeconds: Int = 0,
         expandMode: ExpandModePreference = .floating,
         floatingAlignment: FloatingBarAlignment = .centeredUnderNotch,
         dividerPlacement: DividerPlacementPreset = .balanced,
@@ -44,6 +45,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         hasCompletedOnboarding: Bool = false,
         customAliases: [String: String] = [:],
         lastKnownZones: [String: MenuBarZone] = [:],
+        customItemOrder: [String] = [],
         recentItemIDs: [String] = []
     ) {
         self.schemaVersion = schemaVersion
@@ -65,6 +67,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         self.hasCompletedOnboarding = hasCompletedOnboarding
         self.customAliases = customAliases
         self.lastKnownZones = lastKnownZones
+        self.customItemOrder = customItemOrder
         self.recentItemIDs = recentItemIDs
     }
 
@@ -103,6 +106,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         self.hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? d.hasCompletedOnboarding
         self.customAliases = try c.decodeIfPresent([String: String].self, forKey: .customAliases) ?? d.customAliases
         self.lastKnownZones = try c.decodeIfPresent([String: MenuBarZone].self, forKey: .lastKnownZones) ?? d.lastKnownZones
+        self.customItemOrder = try c.decodeIfPresent([String].self, forKey: .customItemOrder) ?? d.customItemOrder
         self.recentItemIDs = try c.decodeIfPresent([String].self, forKey: .recentItemIDs) ?? d.recentItemIDs
     }
 }

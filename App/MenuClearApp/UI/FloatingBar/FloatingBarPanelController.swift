@@ -27,10 +27,11 @@ final class FloatingBarPanelController {
         let rootView = FloatingBarView(coordinator: coordinator)
         let hosting = NSHostingView(rootView: rootView)
         hosting.translatesAutoresizingMaskIntoConstraints = false
+        hosting.layoutSubtreeIfNeeded()
         let fitting = hosting.fittingSize
         let panelSize = CGSize(
-            width: max(240, min(fitting.width + 8, screen.visibleFrame.width - 40)),
-            height: max(48, fitting.height + 4)
+            width: max(260, min(fitting.width + 12, screen.visibleFrame.width - 40)),
+            height: max(50, fitting.height + 6)
         )
 
         let displayGeometry = DisplayGeometry(

@@ -7,10 +7,7 @@ struct FloatingBarView: View {
     @State private var hoveredItemID: String?
 
     private var hiddenItems: [MenuBarItemDescriptor] {
-        let items = coordinator.discoveredItems.filter { $0.zone == .hidden }
-        if !items.isEmpty { return items }
-        // If user hasn't dragged items left of divider yet, show all non-privacySafe items cleanly
-        return coordinator.discoveredItems.filter { $0.zone != .privacySafe }
+        coordinator.discoveredItems.filter { $0.zone == .hidden }
     }
 
     private var useTwoRows: Bool {
@@ -19,13 +16,39 @@ struct FloatingBarView: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            if hiddenItems.isEmpty {
-                Text(String(localized: "floating.empty"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
+            if !coordinator.hasAccessibilityPermission {
+                HStack(spacing: 10) {
+                    Image(systemName: "hand.raised.circle.fill")
+                        .font(.system(size: 16))
+                        .foregroundStyle(BrandTheme.glacialAccent)
+                    Text(String(localized: "floating.need_ax"))
+                        .font(.system(size: 12, weight: .medium))
+                        .fixedSize(horizontal: true, vertical: false)
+                    Button(String(localized: "advanced.tier1.grant")) {
+                        coordinator.catalogEngine.requestPermissionPrompt()
+                        coordinator.catalogEngine.openAccessibilitySettings()
+                        coordinator.collapseBar()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(BrandTheme.glacialAccent)
+                    .controlSize(.small)
+                }
+                .padding(.horizontal, 6)
+            } else if hiddenItems.isEmpty {
+                HStack(spacing: 8) {
+                    Text(String(localized: "floating.empty"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                    Button(String(localized: "tab.layout")) {
+                        coordinator.collapseBar()
+                        coordinator.onOpenSettings?()
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+                .padding(.horizontal, 6)
             } else if useTwoRows {
-                let columns = Array(repeating: GridItem(.fixed(34), spacing: 4), count: min(6, max(4, (hiddenItems.count + 1) / 2)))
+                let columns = Array(repeating: GridItem(.fixed(34), spacing: 4), count: min(8, max(5, (hiddenItems.count + 1) / 2)))
                 LazyVGrid(columns: columns, spacing: 4) {
                     ForEach(hiddenItems) { item in
                         iconButton(for: item)
@@ -45,6 +68,14 @@ struct FloatingBarView: View {
 
             HStack(spacing: 2) {
                 utilityButton(
+                    symbol: "square.grid.2x2",
+                    active: false,
+                    helpText: String(localized: "tab.layout")
+                ) {
+                    coordinator.collapseBar()
+                    coordinator.onOpenSettings?()
+                }
+                utilityButton(
                     symbol: "checkmark.shield",
                     active: coordinator.expansionState == .privacyCleared,
                     helpText: String(localized: "menu.privacy")
@@ -56,14 +87,8 @@ struct FloatingBarView: View {
                     active: false,
                     helpText: String(localized: "menu.search")
                 ) {
+                    coordinator.collapseBar()
                     coordinator.openCommandPalette()
-                }
-                utilityButton(
-                    symbol: "gearshape",
-                    active: false,
-                    helpText: String(localized: "menu.settings")
-                ) {
-                    coordinator.onOpenSettings?()
                 }
             }
         }
@@ -90,7 +115,7 @@ struct FloatingBarView: View {
                 .frame(minWidth: 32, minHeight: 32)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(isHovered ? BrandTheme.cardFill.opacity(2.0) : .clear)
+                        .fill(isHovered ? BrandTheme.cardFill.opacity(2.2) : .clear)
                 )
         }
         .onHover { hovering in

@@ -92,6 +92,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func presentContextMenu(relativeTo view: NSView) {
         let menu = NSMenu()
 
+        let layoutItem = NSMenuItem(
+            title: String(localized: "menu.layout"),
+            action: #selector(menuOpenSettings),
+            keyEquivalent: ","
+        )
+        layoutItem.target = self
+        menu.addItem(layoutItem)
+
         let searchItem = NSMenuItem(
             title: String(localized: "menu.search"),
             action: #selector(menuOpenSearch),
@@ -108,25 +116,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         privacyItem.target = self
         privacyItem.state = coordinator.expansionState == .privacyCleared ? .on : .off
         menu.addItem(privacyItem)
-
-        let organizeItem = NSMenuItem(
-            title: String(localized: "btn.organize"),
-            action: #selector(menuToggleOrganize),
-            keyEquivalent: ""
-        )
-        organizeItem.target = self
-        organizeItem.state = coordinator.expansionState == .reordering ? .on : .off
-        menu.addItem(organizeItem)
-
-        menu.addItem(.separator())
-
-        let settingsItem = NSMenuItem(
-            title: String(localized: "menu.settings"),
-            action: #selector(menuOpenSettings),
-            keyEquivalent: ","
-        )
-        settingsItem.target = self
-        menu.addItem(settingsItem)
 
         menu.addItem(.separator())
 

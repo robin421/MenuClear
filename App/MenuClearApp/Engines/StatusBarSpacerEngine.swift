@@ -222,21 +222,21 @@ final class StatusBarSpacerEngine: NSObject {
         switch indicatorStyle {
         case .chevron:
             symbolName = (currentState == .expandedInline || currentState == .expandedFloating)
-                ? "chevron.right"
-                : "chevron.left"
+                ? "chevron.down.circle.fill"
+                : "square.grid.2x2"
         case .dots:
-            symbolName = "ellipsis"
+            symbolName = "ellipsis.circle"
         case .capsule:
-            symbolName = currentState == .reordering ? "slider.horizontal.3" : "minus"
+            symbolName = currentState == .reordering ? "slider.horizontal.3" : "menubar.dock.rectangle"
         }
 
-        let config = NSImage.SymbolConfiguration(pointSize: 12.5, weight: .semibold)
+        let config = NSImage.SymbolConfiguration(pointSize: 13.5, weight: .medium)
         let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "MenuClear")?
             .withSymbolConfiguration(config)
         image?.isTemplate = true
         button.image = image
         button.title = ""
-        button.alphaValue = currentState == .reordering ? 1.0 : 0.92
+        button.alphaValue = currentState == .reordering ? 1.0 : 0.94
     }
 
     private func configurePassiveSpacer(_ item: NSStatusItem?, title: String) {

@@ -25,6 +25,118 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "v1.0 公测版" } }
       }
     },
+    "tab.layout" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Icon Layout" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコン配置" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘 배치" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "图标编排与排序" } }
+      }
+    },
+    "layout.hint" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drag icons across trays to choose what stays on the menu bar vs. tucked into the fixed button drawer, or drag horizontally to reorder." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコンをドラッグして常時表示・収納・常に非表示を自由に切り替え、左右の並び替えもできます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘을 드래그해 상단 표시/서랍 숨김 구역을 나누고 좌우 순서를 자유롭게 정렬하세요." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "直接拖拽卡片决定哪些常驻顶栏、哪些收进固定按钮抽屉，拖动到任意图标上即可自由排序（悬停也支持一键微调）。" } }
+      }
+    },
+    "layout.syncing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Syncing menu bar positions…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバーへ反映中…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대에 순서 반영 중…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在同步顶部菜单栏位置…" } }
+      }
+    },
+    "layout.ax.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enable Accessibility for Drag-and-Drop Layout" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ドラッグ配置を使うにはアクセシビリティを許可してください" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "드래그 배치를 위해 손쉬운 사용 권한을 허용해 주세요" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开启「辅助功能」即可拖拽编排与排序" } }
+      }
+    },
+    "layout.ax.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Zero Screen Recording needed. If you just updated MenuClear, toggle it Off then On in System Settings → Privacy & Security → Accessibility." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面収録は不要です。アップデート後はシステム設定のアクセシビリティで一度オフ→オンに切り替えてください。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 기록 권한은 필요 없습니다. 업데이트 후에는 시스템 설정 → 손쉬운 사용에서 MenuClear 스위치를 껐다 켜 주세요." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无需录屏权限。若刚刚重装/更新了应用，在「系统设置 → 隐私与安全性 → 辅助功能」里将 MenuClear 开关关掉再打开即可立刻识别全部图标。" } }
+      }
+    },
+    "layout.zone.visible.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Visible in Menu Bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常時表示（上部バー）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "상단 메뉴 막대에 표시" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "常驻展示区（显示在顶栏）" } }
+      }
+    },
+    "layout.zone.visible.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Always visible on the right" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常に右側に表示されます" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "항상 상단 막대에 노출" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "始终显示在顶部菜单栏右侧" } }
+      }
+    },
+    "layout.zone.hidden.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hidden Drawer (Fixed Button)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "収納ドロワー（固定ボタン内）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "숨김 서랍 (고정 버튼 클릭)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "收纳抽屉区（点固定按钮展开）" } }
+      }
+    },
+    "layout.zone.hidden.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Click MenuClear button to open cleanly" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "固定ボタンクリックで下に表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "고정 버튼 클릭 시 아래 패널 표시" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "顶栏零闪烁，点击固定图标弹出" } }
+      }
+    },
+    "layout.zone.always.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Always Hidden" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常に非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "항상 숨김" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "彻底隐藏区" } }
+      }
+    },
+    "layout.zone.always.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hidden from bar & drawer (⌘⇧M searchable)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "バーにも出さず ⌘⇧M 検索のみ表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서랍에서도 숨김 (⌘⇧M 검색 가능)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "平时不出现，仅 ⌘⇧M 搜索可见" } }
+      }
+    },
+    "layout.drop.empty" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drag any icon here" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ここにアイコンをドラッグ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "여기로 아이콘을 드래그하세요" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将任意图标卡片拖放到此处" } }
+      }
+    },
+    "floating.need_ax" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enable Accessibility to display hidden icons here" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "収納アイコンを表示するにはアクセシビリティを許可" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "숨긴 아이콘을 표시하려면 손쉬운 사용 권한이 필요합니다" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开启辅助功能即可在此展示收纳的图标（零录屏）" } }
+      }
+    },
+    "menu.layout" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Icon Layout & Reorder…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコン配置と並び替え…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘 배치 및 정렬…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "图标编排与排序…" } }
+      }
+    },
     "tab.general" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "General" } },

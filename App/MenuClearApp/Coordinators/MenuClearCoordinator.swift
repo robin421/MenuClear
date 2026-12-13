@@ -14,6 +14,7 @@ final class MenuClearCoordinator {
     var hasAccessibilityPermission: Bool = false
     var hasScreenRecordingPermission: Bool = false
     var previewFreeTier: Bool = false
+    var isSyncingLayout: Bool = false
     var statusBannerMessage: String?
     var lastUpdateResult: UpdateCheckResult?
 
@@ -26,6 +27,7 @@ final class MenuClearCoordinator {
     let triggerMonitor: TriggerMonitor
     let catalogEngine: AccessibilityCatalogEngine
     let clickProxy: ClickProxyOrchestrator
+    let dragReorderEngine: MenuBarDragReorderEngine
     let spacingService: SpacingPreferencesService
     let loginItemService: LoginItemService
     let hotKeyService: GlobalHotKeyService
@@ -64,6 +66,7 @@ final class MenuClearCoordinator {
         self.triggerMonitor = triggerMonitor
         self.catalogEngine = catalogEngine
         self.clickProxy = ClickProxyOrchestrator(catalog: catalogEngine)
+        self.dragReorderEngine = MenuBarDragReorderEngine(catalog: catalogEngine)
         self.spacingService = spacingService
         self.loginItemService = loginItemService
         self.hotKeyService = hotKeyService
@@ -75,7 +78,16 @@ final class MenuClearCoordinator {
 
         switch configStore.load() {
         case let .loaded(loaded):
-            self.config = loaded
+            var migrated = loaded
+            // One-time quiet migration from early beta.1 flickery hover/scroll defaults -> rock-steady fixed-button mode
+            if migrated.hoverExpandEnabled && migrated.hoverDelayMilliseconds == 220 {
+                migrated.hoverExpandEnabled = false
+                migrated.scrollExpandEnabled = false
+                migrated.autoCollapseSeconds = 0
+                migrated.hoverDelayMilliseconds = 350
+                try? configStore.save(migrated)
+            }
+            self.config = migrated
         case let .createdDefault(fresh):
             self.config = fresh
         case let .recoveredDefault(recovered, backupURL):
@@ -128,6 +140,16 @@ final class MenuClearCoordinator {
         syncPrivacyAutoDetector()
 
         NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.refreshCatalog()
+            }
+        }
+
+        NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification,
             object: nil,
             queue: .main
@@ -158,10 +180,6 @@ final class MenuClearCoordinator {
 
     func refreshPermissionFlags() {
         hasAccessibilityPermission = catalogEngine.isTrusted
-        if !hasAccessibilityPermission && expansionState == .expandedFloating {
-            let result = stateMachine.transition(.accessibilityRevoked)
-            applyTransitionResult(result)
-        }
     }
 
     func refreshCatalog() {
@@ -170,12 +188,15 @@ final class MenuClearCoordinator {
             discoveredItems = []
             return
         }
-        let items = catalogEngine.scanMenuBarItems(
+        let scanned = catalogEngine.scanMenuBarItems(
             spacers: spacerEngine.currentSpacerXPositions(),
             aliases: config.customAliases,
             isCollapsed: expansionState == .collapsed || expansionState == .expandedFloating
         )
-        discoveredItems = items
+        discoveredItems = LayoutOrderingEngine.applyCustomOrder(
+            items: scanned,
+            savedOrder: config.customItemOrder
+        )
         let updatedCache = catalogEngine.currentZoneCache()
         if updatedCache != config.lastKnownZones {
             config.lastKnownZones = updatedCache
@@ -187,19 +208,84 @@ final class MenuClearCoordinator {
 
     func toggleBar() {
         refreshPermissionFlags()
-        // Prevent hover-then-click self-cancellation: if hover just opened the bar < 700ms ago,
-        // keep it open instead of immediately toggling it shut when the user clicks `<`.
+        // Prevent hover-then-click self-cancellation
         if (expansionState == .expandedFloating || expansionState == .expandedInline),
            Date().timeIntervalSince(lastHoverExpandDate) < hoverClickGuardSeconds {
             triggerMonitor.scheduleAutoCollapseIfNeeded()
             return
         }
+        // Zero-flicker fixed-button guarantee: in Floating Drawer mode, NEVER silently fall back
+        // to jittery inline top-bar expansion when Accessibility isn't granted yet — open the calm
+        // Floating Drawer showing a 1-click Accessibility grant card instead!
+        let allowFloating = config.expandMode == .floating && featureGate.isUnlocked(.floatingBar)
         let result = stateMachine.transition(.toggleRequested(
-            preferFloating: config.expandMode == .floating,
+            preferFloating: allowFloating,
             isFloatingUnlocked: featureGate.isUnlocked(.floatingBar),
-            hasAccessibility: hasAccessibilityPermission
+            hasAccessibility: allowFloating ? true : hasAccessibilityPermission
         ))
         applyTransitionResult(result)
+    }
+
+    func moveItemInLayout(itemID: String, toZone: MenuBarZone, beforeItemID: String?) {
+        guard let originalItem = discoveredItems.first(where: { $0.id == itemID }) else { return }
+        guard !LayoutOrderingEngine.isSystemPinned(originalItem) else { return }
+
+        let beforeNeighbor = beforeItemID.flatMap { bid in
+            discoveredItems.first(where: { $0.id == bid })
+        }
+
+        // Optimistic immediate UI & drawer order update
+        let updated = LayoutOrderingEngine.move(
+            itemID: itemID,
+            toZone: toZone,
+            beforeItemID: beforeItemID,
+            in: discoveredItems
+        )
+        discoveredItems = updated
+        config.customItemOrder = updated.map(\.id)
+        for item in updated {
+            config.lastKnownZones[item.id] = item.zone
+        }
+        catalogEngine.seedZoneCache(config.lastKnownZones)
+        saveConfig()
+
+        // Sync real macOS top menu bar cleanly via synthetic ⌘+Drag (only when zone changed or sorting visible bar)
+        guard hasAccessibilityPermission,
+              (originalItem.zone != toZone || toZone == .visible) else {
+            return
+        }
+
+        isSyncingLayout = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            _ = await self.dragReorderEngine.moveItem(
+                originalItem,
+                toZone: toZone,
+                beforeNeighbor: beforeNeighbor,
+                spacerEngine: self.spacerEngine,
+                restoreSpacers: { [weak self] in
+                    self?.applyCurrentState()
+                }
+            )
+            try? await Task.sleep(for: .milliseconds(220))
+            self.isSyncingLayout = false
+            self.refreshCatalog()
+        }
+    }
+
+    func nudgeItemInLayout(itemID: String, delta: Int) {
+        guard let item = discoveredItems.first(where: { $0.id == itemID }) else { return }
+        let zoneItems = discoveredItems.filter { $0.zone == item.zone && !LayoutOrderingEngine.isSystemPinned($0) }
+        guard let idx = zoneItems.firstIndex(where: { $0.id == itemID }) else { return }
+        let targetIdx = idx + delta
+        guard zoneItems.indices.contains(targetIdx) else { return }
+        if delta < 0 {
+            moveItemInLayout(itemID: itemID, toZone: item.zone, beforeItemID: zoneItems[targetIdx].id)
+        } else {
+            let afterIdx = targetIdx + 1
+            let beforeID = zoneItems.indices.contains(afterIdx) ? zoneItems[afterIdx].id : nil
+            moveItemInLayout(itemID: itemID, toZone: item.zone, beforeItemID: beforeID)
+        }
     }
 
     func handleHoverOrScrollExpand() {

@@ -2,6 +2,7 @@ import MenuClearCore
 import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
+    case layout
     case general
     case bar
     case privacy
@@ -12,6 +13,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var localizedTitle: String {
         switch self {
+        case .layout: return String(localized: "tab.layout")
         case .general: return String(localized: "tab.general")
         case .bar: return String(localized: "tab.bar")
         case .privacy: return String(localized: "tab.privacy")
@@ -22,6 +24,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
     var symbolName: String {
         switch self {
+        case .layout: return "square.grid.2x2"
         case .general: return "gearshape"
         case .bar: return "menubar.rectangle"
         case .privacy: return "checkmark.shield"
@@ -34,7 +37,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 struct SettingsRootView: View {
     let coordinator: MenuClearCoordinator
     let liveCaptureService: OptionalLiveIconCaptureService
-    @State private var activeTab: SettingsTab = .general
+    @State private var activeTab: SettingsTab = .layout
 
     var body: some View {
         HStack(spacing: 0) {
@@ -154,6 +157,8 @@ struct SettingsRootView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     switch activeTab {
+                    case .layout:
+                        LayoutEditorView(coordinator: coordinator)
                     case .general:
                         GeneralTabView(coordinator: coordinator)
                     case .bar:
@@ -202,9 +207,9 @@ private struct GeneralTabView: View {
                     get: { coordinator.config.indicatorStyle },
                     set: { coordinator.setIndicatorStyle($0) }
                 )) {
-                    Image(systemName: "chevron.left").tag(IndicatorStyle.chevron)
-                    Image(systemName: "ellipsis").tag(IndicatorStyle.dots)
-                    Image(systemName: "minus").tag(IndicatorStyle.capsule)
+                    Image(systemName: "square.grid.2x2").tag(IndicatorStyle.chevron)
+                    Image(systemName: "ellipsis.circle").tag(IndicatorStyle.dots)
+                    Image(systemName: "menubar.dock.rectangle").tag(IndicatorStyle.capsule)
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
