@@ -1,0 +1,88 @@
+name: MenuClear
+options:
+  bundleIdPrefix: com.menuclear
+  deploymentTarget:
+    macOS: "15.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  MenuClearCore:
+    path: Packages/MenuClearCore
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    COMBINE_HIDPI_IMAGES: YES
+
+targets:
+  MenuClearApp:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/MenuClearApp
+        excludes:
+          - Resources/Info.plist
+          - Resources/MenuClear.entitlements
+    info:
+      path: App/MenuClearApp/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: MenuClear
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "15.0"
+        LSUIElement: true
+        NSHumanReadableCopyright: "Copyright © 2026 MenuClear. All rights reserved."
+        SUFeedURL: "https://menuclear.app/appcast.xml"
+        SUEnableAutomaticChecks: true
+    entitlements:
+      path: App/MenuClearApp/Resources/MenuClear.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_NAME: MenuClear
+        PRODUCT_BUNDLE_IDENTIFIER: com.menuclear.app
+        INFOPLIST_FILE: App/MenuClearApp/Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/MenuClearApp/Resources/MenuClear.entitlements
+        SWIFT_STRICT_CONCURRENCY: complete
+    dependencies:
+      - package: MenuClearCore
+        product: MenuClearCore
+      - sdk: AppKit.framework
+      - sdk: ApplicationServices.framework
+      - sdk: Carbon.framework
+      - sdk: ScreenCaptureKit.framework
+      - sdk: ServiceManagement.framework
+
+  MenuClearSpike:
+    type: application
+    platform: macOS
+    sources:
+      - path: Spike/MenuClearSpike
+    info:
+      path: Spike/MenuClearSpike/Info.plist
+      properties:
+        CFBundleDisplayName: MenuClearSpike
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSMinimumSystemVersion: "15.0"
+        LSUIElement: true
+    entitlements:
+      path: App/MenuClearApp/Resources/MenuClear.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+    settings:
+      base:
+        PRODUCT_NAME: MenuClearSpike
+        PRODUCT_BUNDLE_IDENTIFIER: com.menuclear.spike
+        CODE_SIGN_ENTITLEMENTS: App/MenuClearApp/Resources/MenuClear.entitlements
+        SWIFT_STRICT_CONCURRENCY: complete
+    dependencies:
+      - sdk: AppKit.framework
+      - sdk: ApplicationServices.framework
+      - sdk: ScreenCaptureKit.framework
