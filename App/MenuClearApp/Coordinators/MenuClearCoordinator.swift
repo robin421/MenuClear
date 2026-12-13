@@ -1,0 +1,394 @@
+import AppKit
+import Foundation
+import MenuClearCore
+import Observation
+
+@MainActor
+@Observable
+final class MenuClearCoordinator {
+    // Core state
+    var config: AppConfig
+    var expansionState: BarExpansionState = .collapsed
+    var discoveredItems: [MenuBarItemDescriptor] = []
+    var livePixelIcons: [String: NSImage] = [:]
+    var hasAccessibilityPermission: Bool = false
+    var hasScreenRecordingPermission: Bool = false
+    var previewFreeTier: Bool = false
+    var statusBannerMessage: String?
+    var lastUpdateResult: UpdateCheckResult?
+
+    // Engines & Services
+    private var stateMachine: StatusBarStateMachine
+    private let configStore: AppConfigStore
+    let spacerEngine: StatusBarSpacerEngine
+    let triggerMonitor: TriggerMonitor
+    let catalogEngine: AccessibilityCatalogEngine
+    let clickProxy: ClickProxyOrchestrator
+    let spacingService: SpacingPreferencesService
+    let loginItemService: LoginItemService
+    let hotKeyService: GlobalHotKeyService
+    let privacyAutoDetector: PrivacyAutoDetector
+    let updateChecker: any UpdateChecking
+    let fuzzyMatcher = FuzzySearchMatcher()
+
+    // UI Callbacks (wired by AppDelegate / Panel Controllers in Task 7)
+    var onShowFloatingBar: (() -> Void)?
+    var onHideFloatingBar: (() -> Void)?
+    var onToggleCommandPalette: (() -> Void)?
+    var onOpenSettings: (() -> Void)?
+    var onOpenOnboarding: (() -> Void)?
+    var onShowContextMenu: ((NSView) -> Void)?
+    var onRequestLiveIconsCapture: (@MainActor ([MenuBarItemDescriptor], CGDirectDisplayID, CGRect) async -> [String: NSImage])?
+
+    var featureGate: FeatureGate {
+        previewFreeTier
+            ? FeatureGate(provider: PreviewFreeLicenseProvider())
+            : FeatureGate(provider: PublicBetaLicenseProvider())
+    }
+
+    init(
+        configStore: AppConfigStore = AppConfigStore(),
+        spacerEngine: StatusBarSpacerEngine = StatusBarSpacerEngine(),
+        triggerMonitor: TriggerMonitor = TriggerMonitor(),
+        catalogEngine: AccessibilityCatalogEngine = AccessibilityCatalogEngine(),
+        spacingService: SpacingPreferencesService = SpacingPreferencesService(),
+        loginItemService: LoginItemService = LoginItemService(),
+        hotKeyService: GlobalHotKeyService = GlobalHotKeyService(),
+        privacyAutoDetector: PrivacyAutoDetector = PrivacyAutoDetector(),
+        updateChecker: any UpdateChecking = AppcastUpdateChecker()
+    ) {
+        self.configStore = configStore
+        self.spacerEngine = spacerEngine
+        self.triggerMonitor = triggerMonitor
+        self.catalogEngine = catalogEngine
+        self.clickProxy = ClickProxyOrchestrator(catalog: catalogEngine)
+        self.spacingService = spacingService
+        self.loginItemService = loginItemService
+        self.hotKeyService = hotKeyService
+        self.privacyAutoDetector = privacyAutoDetector
+        self.updateChecker = updateChecker
+
+        let maxW = NSScreen.screens.map(\.frame.width).max() ?? 1512
+        self.stateMachine = StatusBarStateMachine(maxDisplayWidth: maxW)
+
+        switch configStore.load() {
+        case let .loaded(loaded):
+            self.config = loaded
+        case let .createdDefault(fresh):
+            self.config = fresh
+        case let .recoveredDefault(recovered, backupURL):
+            self.config = recovered
+            self.statusBannerMessage = "Recovered default settings (backup saved at \(backupURL.lastPathComponent))"
+        }
+        self.config.spacingPreset = spacingService.currentPreset()
+        self.config.launchAtLogin = loginItemService.isEnabled
+    }
+
+    func start() {
+        refreshPermissionFlags()
+        catalogEngine.seedZoneCache(config.lastKnownZones)
+        catalogEngine.onCatalogInvalidated = { [weak self] in
+            self?.refreshCatalog()
+        }
+        catalogEngine.startObservingWorkspace()
+
+        spacerEngine.installIfNeeded()
+        spacerEngine.setIndicatorStyle(config.indicatorStyle)
+        spacerEngine.onMainLeftClick = { [weak self] in self?.toggleBar() }
+        spacerEngine.onMainOptionClick = { [weak self] in self?.toggleReordering() }
+        spacerEngine.onMainRightClick = { [weak self] view in self?.onShowContextMenu?(view) }
+        spacerEngine.onPrivacyExitClick = { [weak self] in self?.togglePrivacyClear() }
+
+        applyCurrentState()
+        validateOrderAfterLaunch()
+
+        triggerMonitor.anchorFrameProvider = { [weak self] in self?.spacerEngine.mainToggleFrame() }
+        triggerMonitor.isExpandedProvider = { [weak self] in
+            guard let s = self?.expansionState else { return false }
+            return s == .expandedInline || s == .expandedFloating
+        }
+        triggerMonitor.onTriggerExpand = { [weak self] in self?.handleHoverOrScrollExpand() }
+        triggerMonitor.onTriggerCollapse = { [weak self] in self?.collapseBar() }
+        triggerMonitor.onOutsideClick = { [weak self] in self?.collapseBar() }
+        syncTriggerConfiguration()
+        triggerMonitor.start()
+
+        hotKeyService.register(action: .commandPalette, shortcut: .defaultSearch) { [weak self] in
+            self?.openCommandPalette()
+        }
+        hotKeyService.register(action: .privacyClear, shortcut: .defaultPrivacy) { [weak self] in
+            self?.togglePrivacyClear()
+        }
+
+        privacyAutoDetector.onAutoPrivacyChanged = { [weak self] shouldClear in
+            self?.setPrivacyClear(shouldClear)
+        }
+        syncPrivacyAutoDetector()
+
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let maxW = NSScreen.screens.map(\.frame.width).max() ?? 1512
+                let result = self.stateMachine.transition(.displayWidthChanged(maxW))
+                self.applyTransitionResult(result)
+            }
+        }
+
+        refreshCatalog()
+        if !config.hasCompletedOnboarding {
+            onOpenOnboarding?()
+        }
+    }
+
+    func shutdownForTermination() {
+        triggerMonitor.stop()
+        catalogEngine.stopObservingWorkspace()
+        privacyAutoDetector.stop()
+        hotKeyService.unregisterAll()
+        let result = stateMachine.transition(.applicationWillTerminate)
+        spacerEngine.apply(result.layout, state: .collapsed)
+        spacerEngine.resetAllForTermination()
+    }
+
+    func refreshPermissionFlags() {
+        hasAccessibilityPermission = catalogEngine.isTrusted
+        if !hasAccessibilityPermission && expansionState == .expandedFloating {
+            let result = stateMachine.transition(.accessibilityRevoked)
+            applyTransitionResult(result)
+        }
+    }
+
+    func refreshCatalog() {
+        refreshPermissionFlags()
+        guard hasAccessibilityPermission else {
+            discoveredItems = []
+            return
+        }
+        let items = catalogEngine.scanMenuBarItems(
+            spacers: spacerEngine.currentSpacerXPositions(),
+            aliases: config.customAliases,
+            isCollapsed: expansionState == .collapsed || expansionState == .expandedFloating
+        )
+        discoveredItems = items
+        let updatedCache = catalogEngine.currentZoneCache()
+        if updatedCache != config.lastKnownZones {
+            config.lastKnownZones = updatedCache
+            saveConfig()
+        }
+    }
+
+    // MARK: - User Actions
+
+    func toggleBar() {
+        refreshPermissionFlags()
+        let result = stateMachine.transition(.toggleRequested(
+            preferFloating: config.expandMode == .floating,
+            isFloatingUnlocked: featureGate.isUnlocked(.floatingBar),
+            hasAccessibility: hasAccessibilityPermission
+        ))
+        applyTransitionResult(result)
+    }
+
+    func handleHoverOrScrollExpand() {
+        refreshPermissionFlags()
+        let result = stateMachine.transition(.hoverExpandRequested(
+            preferFloating: config.expandMode == .floating,
+            isFloatingUnlocked: featureGate.isUnlocked(.floatingBar),
+            hasAccessibility: hasAccessibilityPermission
+        ))
+        applyTransitionResult(result)
+    }
+
+    func collapseBar() {
+        let result = stateMachine.transition(.collapseRequested)
+        applyTransitionResult(result)
+    }
+
+    func toggleReordering() {
+        let result = stateMachine.transition(.toggleReordering)
+        applyTransitionResult(result)
+    }
+
+    func togglePrivacyClear() {
+        guard featureGate.isUnlocked(.privacyClear) else {
+            statusBannerMessage = "Privacy Clear is a Pro feature."
+            return
+        }
+        let result = stateMachine.transition(.togglePrivacyClear)
+        applyTransitionResult(result)
+    }
+
+    func setPrivacyClear(_ enabled: Bool) {
+        guard featureGate.isUnlocked(.privacyClear) else { return }
+        let result = stateMachine.transition(.setPrivacyClear(enabled))
+        applyTransitionResult(result)
+    }
+
+    func openCommandPalette() {
+        guard featureGate.isUnlocked(.commandPalette) else { return }
+        refreshCatalog()
+        onToggleCommandPalette?()
+    }
+
+    func triggerMenuBarItem(_ item: MenuBarItemDescriptor, rightClick: Bool) {
+        onHideFloatingBar?()
+        recordRecentItem(item.id)
+
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let outcome = await self.clickProxy.trigger(
+                item: item,
+                rightClick: rightClick,
+                spacerEngine: self.spacerEngine,
+                restoreLayoutAfterInteraction: { [weak self] in
+                    self?.collapseBar()
+                }
+            )
+            if outcome == .permissionRevoked {
+                self.refreshPermissionFlags()
+            }
+        }
+    }
+
+    func updateAlias(for itemID: String, alias: String) {
+        let trimmed = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+            config.customAliases.removeValue(forKey: itemID)
+        } else {
+            config.customAliases[itemID] = trimmed
+        }
+        saveConfig()
+        refreshCatalog()
+    }
+
+    func applySpacingPreset(_ preset: SpacingPreset) {
+        guard featureGate.isUnlocked(.spacingCompression) || preset == .systemDefault else { return }
+        spacingService.apply(preset)
+        config.spacingPreset = preset
+        saveConfig()
+    }
+
+    func refreshSystemMenuBarForSpacing() {
+        try? spacingService.refreshSystemMenuBar()
+    }
+
+    func setLaunchAtLogin(_ enabled: Bool) {
+        do {
+            try loginItemService.setEnabled(enabled)
+            config.launchAtLogin = enabled
+            saveConfig()
+        } catch {
+            statusBannerMessage = error.localizedDescription
+        }
+    }
+
+    func setIndicatorStyle(_ style: IndicatorStyle) {
+        config.indicatorStyle = style
+        spacerEngine.setIndicatorStyle(style)
+        saveConfig()
+    }
+
+    func syncTriggerConfiguration() {
+        triggerMonitor.configure(
+            hoverEnabled: config.hoverExpandEnabled,
+            hoverDelayMs: config.hoverDelayMilliseconds,
+            scrollEnabled: config.scrollExpandEnabled,
+            autoCollapseSeconds: config.autoCollapseSeconds
+        )
+        saveConfig()
+    }
+
+    func syncPrivacyAutoDetector() {
+        privacyAutoDetector.configure(
+            mirrorAutoClear: config.autoPrivacyOnMirror,
+            appsAutoClear: config.autoPrivacyAppsEnabled,
+            watchedBundleIDs: Set(config.watchedPrivacyBundleIDs)
+        )
+        saveConfig()
+    }
+
+    func resetSpacerOrder() {
+        spacerEngine.resetOrderToDefaults()
+        applyCurrentState()
+    }
+
+    func checkForUpdates() async {
+        guard let url = URL(string: "https://menuclear.app/appcast.xml") else { return }
+        lastUpdateResult = await updateChecker.checkForUpdates(
+            feedURL: url,
+            currentVersion: MenuClearCoreVersion.current
+        )
+    }
+
+    func saveConfig() {
+        try? configStore.save(config)
+    }
+
+    // MARK: - Private Helpers
+
+    private func applyCurrentState() {
+        let layout = stateMachine.currentLayout
+        expansionState = stateMachine.state
+        spacerEngine.apply(layout, state: expansionState)
+        triggerMonitor.setLocked(layout.lockHoverTriggers)
+    }
+
+    private func applyTransitionResult(_ result: StatusBarTransitionResult) {
+        expansionState = result.state
+        spacerEngine.apply(result.layout, state: result.state)
+        triggerMonitor.setLocked(result.layout.lockHoverTriggers)
+
+        if result.state == .expandedFloating {
+            refreshCatalog()
+            onShowFloatingBar?()
+            triggerMonitor.scheduleAutoCollapseIfNeeded()
+            captureOptionalLiveIconsIfEnabled()
+        } else {
+            onHideFloatingBar?()
+            if result.state == .expandedInline {
+                triggerMonitor.scheduleAutoCollapseIfNeeded()
+            }
+        }
+    }
+
+    private func captureOptionalLiveIconsIfEnabled() {
+        guard config.livePixelIconsEnabled,
+              featureGate.isUnlocked(.livePixelIcons),
+              let captureHandler = onRequestLiveIconsCapture,
+              let (screen, _) = spacerEngine.anchorScreenAndX(),
+              let displayID = (screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value else {
+            livePixelIcons = [:]
+            return
+        }
+        let hiddenItems = discoveredItems.filter { $0.zone == .hidden }
+        let screenFrame = screen.frame
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.livePixelIcons = await captureHandler(hiddenItems, displayID, screenFrame)
+        }
+    }
+
+    private func validateOrderAfterLaunch() {
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard let self, let positions = self.spacerEngine.currentSpacerXPositions() else { return }
+            if case let .inverted(reason) = StatusBarStateMachine.validateSpacerOrder(positions) {
+                self.spacerEngine.resetOrderToDefaults()
+                self.applyCurrentState()
+                self.statusBannerMessage = "Menu bar spacer order was auto-recovered (\(reason))."
+            }
+        }
+    }
+
+    private func recordRecentItem(_ id: String) {
+        config.recentItemIDs = [id] + config.recentItemIDs.filter { $0 != id }
+        if config.recentItemIDs.count > 6 {
+            config.recentItemIDs = Array(config.recentItemIDs.prefix(6))
+        }
+        saveConfig()
+    }
+}
