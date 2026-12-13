@@ -25,7 +25,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .general: return "gearshape"
         case .bar: return "menubar.rectangle"
         case .privacy: return "checkmark.shield"
-        case .spacing: return "arrow.left.and.right.line.vertical.and.arrow.left.and.right"
+        case .spacing: return "arrow.left.and.right"
         case .advanced: return "lock.shield"
         }
     }
@@ -43,14 +43,14 @@ struct SettingsRootView: View {
             detailPane
         }
         .frame(minWidth: 760, minHeight: 480)
-        .tint(BrandTheme.coralAccent)
+        .tint(BrandTheme.glacialAccent)
     }
 
-    // MARK: - Titanium Monochrome Sidebar (minWidth 214pt for EN/ZH/JA/KO zero-truncation)
+    // MARK: - Native Glacial Sidebar (minWidth 218pt for EN/ZH/JA/KO zero-truncation)
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                PrecisionSweepLogoView(size: 34)
+                GlacialCascadeLogoView(size: 34)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("MenuClear")
                         .font(.system(size: 14, weight: .semibold))
@@ -71,24 +71,23 @@ struct SettingsRootView: View {
                         HStack(spacing: 9) {
                             Image(systemName: tab.symbolName)
                                 .font(.system(size: 14, weight: isSelected ? .semibold : .regular))
-                                .foregroundStyle(isSelected ? BrandTheme.coralAccent : .secondary)
+                                .foregroundStyle(isSelected ? Color.white : .secondary)
                                 .frame(width: 18)
                             Text(tab.localizedTitle)
                                 .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(isSelected ? Color.white : .primary)
                                 .lineLimit(1)
                             Spacer()
                         }
                         .padding(.horizontal, 10)
                         .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .fill(isSelected ? BrandTheme.titaniumSelectedSidebarFill : .clear)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .strokeBorder(isSelected ? BrandTheme.subtleBorder : .clear, lineWidth: 0.75)
-                        )
+                        .background {
+                            if isSelected {
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .fill(BrandTheme.glacialGradient)
+                                    .shadow(color: BrandTheme.glacialAccent.opacity(0.28), radius: 6, y: 2)
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
                 }
@@ -110,7 +109,7 @@ struct SettingsRootView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(10)
-            .background(BrandTheme.titaniumCardFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(BrandTheme.cardFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(BrandTheme.subtleBorder, lineWidth: 0.75)
@@ -133,11 +132,17 @@ struct SettingsRootView: View {
                     Button(String(localized: "btn.guide")) {
                         coordinator.onOpenOnboarding?()
                     }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
                     .controlSize(.small)
+                    .focusEffectDisabled()
                     Button(coordinator.expansionState == .reordering ? String(localized: "btn.done") : String(localized: "btn.organize")) {
                         coordinator.toggleReordering()
                     }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
                     .controlSize(.small)
+                    .focusEffectDisabled()
                 }
             }
             .padding(.horizontal, 24)
@@ -263,6 +268,8 @@ private struct GeneralTabView: View {
                 Button(String(localized: "general.updates.check")) {
                     Task { await coordinator.checkForUpdates() }
                 }
+                .buttonStyle(.bordered)
+                .tint(.primary)
                 .controlSize(.small)
             }
         }
@@ -453,7 +460,7 @@ private struct PrivacyClearTabView: View {
     ]
 
     var body: some View {
-        infoBanner(symbol: "checkmark.shield", accent: BrandTheme.coralAccent, text: String(localized: "privacy.banner"))
+        infoBanner(symbol: "checkmark.shield", accent: BrandTheme.glacialAccent, text: String(localized: "privacy.banner"))
 
         TitaniumGroupCard {
             settingRow(
@@ -536,7 +543,7 @@ private struct SpacingTabView: View {
     ]
 
     var body: some View {
-        infoBanner(symbol: "info.circle", accent: BrandTheme.coralAccent, text: String(localized: "spacing.banner"))
+        infoBanner(symbol: "info.circle", accent: BrandTheme.glacialAccent, text: String(localized: "spacing.banner"))
 
         HStack(spacing: 10) {
             ForEach(presets, id: \.preset) { item in
@@ -550,7 +557,7 @@ private struct SpacingTabView: View {
                                 Circle().frame(width: 5, height: 5)
                             }
                         }
-                        .foregroundStyle(isSelected ? BrandTheme.coralAccent : .secondary)
+                        .foregroundStyle(isSelected ? BrandTheme.glacialAccent : .secondary)
                         .frame(height: 16)
 
                         Text(String(localized: String.LocalizationValue(item.titleKey)))
@@ -565,11 +572,11 @@ private struct SpacingTabView: View {
                     .padding(.horizontal, 6)
                     .background(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(isSelected ? BrandTheme.coralSoft : BrandTheme.titaniumCardFill)
+                            .fill(isSelected ? BrandTheme.glacialSoft : BrandTheme.cardFill)
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(isSelected ? BrandTheme.coralAccent : BrandTheme.subtleBorder, lineWidth: isSelected ? 1.2 : 0.75)
+                            .strokeBorder(isSelected ? BrandTheme.glacialAccent : BrandTheme.subtleBorder, lineWidth: isSelected ? 1.2 : 0.75)
                     )
                 }
                 .buttonStyle(.plain)
@@ -582,13 +589,15 @@ private struct SpacingTabView: View {
                     Button(String(localized: "spacing.restore")) {
                         coordinator.applySpacingPreset(.systemDefault)
                     }
+                    .buttonStyle(.bordered)
+                    .tint(.primary)
                     .controlSize(.small)
 
                     Button(String(localized: "spacing.refresh")) {
                         showRefreshConfirm = true
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(BrandTheme.coralAccent)
+                    .tint(BrandTheme.glacialAccent)
                     .controlSize(.small)
                 }
             }
@@ -639,7 +648,7 @@ private struct AdvancedPrivacyTabView: View {
 
             settingRow(title: String(localized: "advanced.tier2.title"), desc: nil) {
                 if coordinator.config.livePixelIconsEnabled {
-                    statusPill(String(localized: "advanced.tier2.active"), color: BrandTheme.coralAccent)
+                    statusPill(String(localized: "advanced.tier2.active"), color: BrandTheme.glacialAccent)
                 } else {
                     statusPill(String(localized: "advanced.tier2.never"), color: BrandTheme.privacyGreen)
                 }

@@ -90,7 +90,7 @@ struct FloatingBarView: View {
                 .frame(minWidth: 32, minHeight: 32)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(isHovered ? BrandTheme.titaniumCardFill.opacity(2.0) : .clear)
+                        .fill(isHovered ? BrandTheme.cardFill.opacity(2.0) : .clear)
                 )
         }
         .onHover { hovering in
@@ -103,11 +103,11 @@ struct FloatingBarView: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(active ? BrandTheme.coralAccent : .secondary)
+                .foregroundStyle(active ? BrandTheme.glacialAccent : .secondary)
                 .frame(width: 28, height: 28)
                 .background(
                     Circle()
-                        .fill(active ? BrandTheme.coralSoft : .clear)
+                        .fill(active ? BrandTheme.glacialSoft : .clear)
                 )
         }
         .buttonStyle(.plain)

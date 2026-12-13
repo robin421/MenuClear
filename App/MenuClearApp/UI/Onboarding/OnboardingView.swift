@@ -11,14 +11,14 @@ struct OnboardingView: View {
             HStack(spacing: 6) {
                 ForEach(0..<3, id: \.self) { idx in
                     Capsule()
-                        .fill(idx <= step ? BrandTheme.coralAccent : BrandTheme.subtleBorder)
+                        .fill(idx <= step ? BrandTheme.glacialAccent : BrandTheme.subtleBorder)
                         .frame(height: 4)
                 }
             }
             .padding(.top, 14)
 
             HStack(spacing: 12) {
-                PrecisionSweepLogoView(size: 44)
+                GlacialCascadeLogoView(size: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("MenuClear")
                         .font(.system(size: 16, weight: .semibold))
@@ -41,14 +41,14 @@ struct OnboardingView: View {
                         Image(systemName: "app.badge")
                             .foregroundStyle(.secondary)
                         Image(systemName: "arrow.left")
-                            .foregroundStyle(BrandTheme.coralAccent)
+                            .foregroundStyle(BrandTheme.glacialAccent)
                             .fontWeight(.semibold)
                         Text("⌘ + Drag")
                             .font(.system(size: 12, weight: .semibold, design: .rounded))
-                            .foregroundStyle(BrandTheme.coralAccent)
+                            .foregroundStyle(BrandTheme.glacialAccent)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 4)
-                            .background(BrandTheme.coralSoft, in: Capsule())
+                            .background(BrandTheme.glacialSoft, in: Capsule())
                         Image(systemName: "chevron.left")
                             .fontWeight(.bold)
                         Image(systemName: "wifi")
@@ -56,7 +56,7 @@ struct OnboardingView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
-                    .background(BrandTheme.titaniumCardFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(BrandTheme.cardFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .strokeBorder(BrandTheme.subtleBorder, lineWidth: 0.75)
@@ -112,14 +112,14 @@ struct OnboardingView: View {
                         step = 1
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(BrandTheme.coralAccent)
+                    .tint(BrandTheme.glacialAccent)
                 } else if step == 1 {
                     Button(String(localized: "advanced.tier1.grant")) {
                         coordinator.catalogEngine.requestPermissionPrompt()
                         step = 2
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(BrandTheme.coralAccent)
+                    .tint(BrandTheme.glacialAccent)
                 } else {
                     Button(String(localized: "onboarding.finish")) {
                         coordinator.config.hasCompletedOnboarding = true
@@ -128,7 +128,7 @@ struct OnboardingView: View {
                         onClose()
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(BrandTheme.coralAccent)
+                    .tint(BrandTheme.glacialAccent)
                 }
             }
         }
@@ -148,7 +148,7 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .padding(.horizontal, 8)
-        .background(BrandTheme.titaniumCardFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(BrandTheme.cardFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(BrandTheme.subtleBorder, lineWidth: 0.75)

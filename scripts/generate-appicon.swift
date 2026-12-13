@@ -3,7 +3,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-// Renders MenuClear Approved Logo C (Precision Sweep) cleanly into macOS AppIcon.appiconset
+// Renders MenuClear Approved Logo 3 (Glacial Cascade) cleanly into macOS AppIcon.appiconset
 guard CommandLine.arguments.count > 1 else {
     fputs("Usage: generate-appicon.swift <Assets.xcassets path>\n", stderr)
     exit(1)
@@ -14,7 +14,7 @@ let iconsetPath = assetsPath.appendingPathComponent("AppIcon.appiconset", isDire
 let fm = FileManager.default
 try fm.createDirectory(at: iconsetPath, withIntermediateDirectories: true)
 
-func renderPrecisionSweepPNG(pixelSize: Int, to url: URL) throws {
+func renderGlacialCascadePNG(pixelSize: Int, to url: URL) throws {
     let s = CGFloat(pixelSize)
     let colorSpace = CGColorSpaceCreateDeviceRGB()
     guard let ctx = CGContext(
@@ -31,119 +31,119 @@ func renderPrecisionSweepPNG(pixelSize: Int, to url: URL) throws {
     ctx.translateBy(x: 0, y: s)
     ctx.scaleBy(x: 1, y: -1)
 
-    // macOS standard icon inset (~9.5% margin inside 1024px canvas so Finder squircle sits gracefully)
+    // macOS standard icon inset (~9.5% margin inside 1024px canvas)
     let inset = s * 0.095
     let rect = CGRect(x: inset, y: inset, width: s - inset * 2, height: s - inset * 2)
     let radius = rect.width * 0.228
     let bgPath = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
 
-    // Drop shadow behind icon tile
+    // Soft glacial drop shadow
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -s * 0.018), blur: s * 0.035, color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.34))
+    ctx.setShadow(
+        offset: CGSize(width: 0, height: -s * 0.016),
+        blur: s * 0.032,
+        color: CGColor(red: 0.008, green: 0.28, blue: 0.56, alpha: 0.26)
+    )
     ctx.addPath(bgPath)
-    ctx.setFillColor(CGColor(red: 0.11, green: 0.12, blue: 0.14, alpha: 1))
+    ctx.setFillColor(CGColor(red: 0.88, green: 0.96, blue: 1.0, alpha: 1.0))
     ctx.fillPath()
     ctx.restoreGState()
 
-    // Machined dark titanium gradient fill
+    // Soft glacial ice-blue base tile gradient (#F2FCFF -> #CDEEFF)
     ctx.saveGState()
     ctx.addPath(bgPath)
     ctx.clip()
-    let bgColors = [
-        CGColor(red: 0.172, green: 0.184, blue: 0.212, alpha: 1.0),
-        CGColor(red: 0.075, green: 0.082, blue: 0.098, alpha: 1.0)
+    let baseColors = [
+        CGColor(red: 0.949, green: 0.988, blue: 1.0, alpha: 1.0),
+        CGColor(red: 0.804, green: 0.933, blue: 1.0, alpha: 1.0)
     ] as CFArray
-    if let grad = CGGradient(colorsSpace: colorSpace, colors: bgColors, locations: [0, 1]) {
+    if let grad = CGGradient(colorsSpace: colorSpace, colors: baseColors, locations: [0, 1]) {
         ctx.drawLinearGradient(
             grad,
-            start: CGPoint(x: rect.minX, y: rect.minY),
-            end: CGPoint(x: rect.maxX, y: rect.maxY),
-            options: []
-        )
-    }
-
-    // Subtle specular coral aura behind blade
-    let glowColors = [
-        CGColor(red: 0.941, green: 0.392, blue: 0.286, alpha: 0.22),
-        CGColor(red: 0.941, green: 0.392, blue: 0.286, alpha: 0.0)
-    ] as CFArray
-    if let glow = CGGradient(colorsSpace: colorSpace, colors: glowColors, locations: [0, 1]) {
-        ctx.drawRadialGradient(
-            glow,
-            startCenter: CGPoint(x: rect.midX + rect.width * 0.06, y: rect.midY),
-            startRadius: 0,
-            endCenter: CGPoint(x: rect.midX + rect.width * 0.06, y: rect.midY),
-            endRadius: rect.width * 0.44,
-            options: []
-        )
-    }
-    ctx.restoreGState()
-
-    // Crisp rim stroke
-    ctx.addPath(bgPath)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.18))
-    ctx.setLineWidth(max(1, rect.width * 0.02))
-    ctx.strokePath()
-
-    // Architectural capsule menu bar track
-    let trackW = rect.width * 0.69
-    let trackH = rect.height * 0.31
-    let trackRect = CGRect(
-        x: rect.midX - trackW / 2,
-        y: rect.midY - trackH / 2,
-        width: trackW,
-        height: trackH
-    )
-    let trackPath = CGPath(roundedRect: trackRect, cornerWidth: trackH / 2, cornerHeight: trackH / 2, transform: nil)
-    ctx.addPath(trackPath)
-    ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.065))
-    ctx.fillPath()
-    ctx.addPath(trackPath)
-    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.17))
-    ctx.setLineWidth(max(0.8, rect.width * 0.018))
-    ctx.strokePath()
-
-    // Left receding dots
-    let dotR = rect.width * 0.035
-    let d1 = CGPoint(x: rect.minX + rect.width * 0.28, y: rect.midY)
-    let d2 = CGPoint(x: rect.minX + rect.width * 0.39, y: rect.midY)
-    ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.24))
-    ctx.fillEllipse(in: CGRect(x: d1.x - dotR, y: d1.y - dotR, width: dotR * 2, height: dotR * 2))
-    ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.42))
-    ctx.fillEllipse(in: CGRect(x: d2.x - dotR, y: d2.y - dotR, width: dotR * 2, height: dotR * 2))
-
-    // Luminous Braun Signal Coral diagonal sweep blade with silky rounded caps
-    ctx.saveGState()
-    let rawBlade = CGMutablePath()
-    rawBlade.move(to: CGPoint(x: rect.minX + rect.width * 0.555, y: rect.minY + rect.height * 0.215))
-    rawBlade.addLine(to: CGPoint(x: rect.minX + rect.width * 0.460, y: rect.minY + rect.height * 0.785))
-    let strokedBlade = rawBlade.copy(
-        strokingWithWidth: max(1.5, rect.width * 0.056),
-        lineCap: .round,
-        lineJoin: .round,
-        miterLimit: 10
-    )
-    ctx.addPath(strokedBlade)
-    ctx.clip()
-    let bladeColors = [
-        CGColor(red: 1.0, green: 0.471, blue: 0.353, alpha: 1.0),
-        CGColor(red: 0.820, green: 0.239, blue: 0.141, alpha: 1.0)
-    ] as CFArray
-    if let bGrad = CGGradient(colorsSpace: colorSpace, colors: bladeColors, locations: [0, 1]) {
-        ctx.drawLinearGradient(
-            bGrad,
-            start: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.20),
-            end: CGPoint(x: rect.midX, y: rect.minY + rect.height * 0.80),
+            start: CGPoint(x: rect.midX, y: rect.minY),
+            end: CGPoint(x: rect.midX, y: rect.maxY),
             options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
         )
     }
     ctx.restoreGState()
 
-    // Serene coral precision status dot on right
-    let rightDotR = rect.width * 0.054
-    let d3 = CGPoint(x: rect.minX + rect.width * 0.705, y: rect.midY)
-    ctx.setFillColor(CGColor(red: 1.0, green: 0.471, blue: 0.353, alpha: 1.0))
-    ctx.fillEllipse(in: CGRect(x: d3.x - rightDotR, y: d3.y - rightDotR, width: rightDotR * 2, height: rightDotR * 2))
+    // Subtle crisp ice border
+    ctx.addPath(bgPath)
+    ctx.setStrokeColor(CGColor(red: 0.047, green: 0.588, blue: 0.925, alpha: 0.22))
+    ctx.setLineWidth(max(1, rect.width * 0.02))
+    ctx.strokePath()
+
+    // Helper for 64x64 normalized coordinate mapping into `rect`
+    func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
+        let u = rect.width / 64.0
+        return CGRect(x: rect.minX + x * u, y: rect.minY + y * u, width: w * u, height: h * u)
+    }
+    let u = rect.width / 64.0
+
+    // 1. Back tucked translucent cyan pane
+    let backRect = r(10, 18, 24, 28)
+    let backPath = CGPath(roundedRect: backRect, cornerWidth: 9 * u, cornerHeight: 9 * u, transform: nil)
+    ctx.addPath(backPath)
+    ctx.setFillColor(CGColor(red: 0.047, green: 0.588, blue: 0.925, alpha: 0.24))
+    ctx.fillPath()
+
+    // 2. Middle frosted cyan pane
+    let midRect = r(17, 15, 26, 34)
+    let midPath = CGPath(roundedRect: midRect, cornerWidth: 10 * u, cornerHeight: 10 * u, transform: nil)
+    ctx.addPath(midPath)
+    ctx.setFillColor(CGColor(red: 0.047, green: 0.588, blue: 0.925, alpha: 0.46))
+    ctx.fillPath()
+
+    // 3. Front crystal glacial cyan-blue glass pane (#38D6EE -> #0C96EC -> #025CC4)
+    let frontRect = r(24, 12, 30, 40)
+    let frontPath = CGPath(roundedRect: frontRect, cornerWidth: 11 * u, cornerHeight: 11 * u, transform: nil)
+
+    ctx.saveGState()
+    ctx.setShadow(
+        offset: CGSize(width: -1.5 * u, height: -2.2 * u),
+        blur: 5.5 * u,
+        color: CGColor(red: 0.008, green: 0.361, blue: 0.769, alpha: 0.28)
+    )
+    ctx.addPath(frontPath)
+    ctx.setFillColor(CGColor(red: 0.047, green: 0.588, blue: 0.925, alpha: 1.0))
+    ctx.fillPath()
+    ctx.restoreGState()
+
+    ctx.saveGState()
+    ctx.addPath(frontPath)
+    ctx.clip()
+    let frontColors = [
+        CGColor(red: 0.220, green: 0.839, blue: 0.933, alpha: 1.0),
+        CGColor(red: 0.047, green: 0.588, blue: 0.925, alpha: 1.0),
+        CGColor(red: 0.008, green: 0.361, blue: 0.769, alpha: 1.0)
+    ] as CFArray
+    if let fGrad = CGGradient(colorsSpace: colorSpace, colors: frontColors, locations: [0, 0.52, 1]) {
+        ctx.drawLinearGradient(
+            fGrad,
+            start: CGPoint(x: frontRect.minX, y: frontRect.minY),
+            end: CGPoint(x: frontRect.maxX, y: frontRect.maxY),
+            options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+        )
+    }
+    ctx.restoreGState()
+
+    // Specular glass highlight rim on front pane
+    ctx.addPath(frontPath)
+    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.65))
+    ctx.setLineWidth(max(0.8, 1.3 * u))
+    ctx.strokePath()
+
+    // Crisp white optical fold chevron
+    let chevron = CGMutablePath()
+    chevron.move(to: CGPoint(x: rect.minX + 41.5 * u, y: rect.minY + 26 * u))
+    chevron.addLine(to: CGPoint(x: rect.minX + 35 * u, y: rect.minY + 32 * u))
+    chevron.addLine(to: CGPoint(x: rect.minX + 41.5 * u, y: rect.minY + 38 * u))
+    ctx.addPath(chevron)
+    ctx.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.98))
+    ctx.setLineWidth(max(1.5, 3.3 * u))
+    ctx.setLineCap(.round)
+    ctx.setLineJoin(.round)
+    ctx.strokePath()
 
     guard let cgImage = ctx.makeImage() else { fatalError("Cannot create CGImage") }
     let rep = NSBitmapImageRep(cgImage: cgImage)
@@ -165,7 +165,7 @@ let specs: [(size: Int, scale: Int, filename: String)] = [
 ]
 
 for spec in specs {
-    try renderPrecisionSweepPNG(
+    try renderGlacialCascadePNG(
         pixelSize: spec.size * spec.scale,
         to: iconsetPath.appendingPathComponent(spec.filename)
     )
@@ -198,4 +198,4 @@ let iconsetContents = """
 }
 """
 try iconsetContents.write(to: iconsetPath.appendingPathComponent("Contents.json"), atomically: true, encoding: .utf8)
-print("Generated AppIcon.appiconset at \(iconsetPath.path)")
+print("Generated Glacial Cascade AppIcon.appiconset at \(iconsetPath.path)")

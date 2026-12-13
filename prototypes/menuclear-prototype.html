@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-os="tahoe" data-notch="true" data-lang="zh-Hans" data-accent="titanium" data-logo="sweep">
+<html lang="en" data-theme="light" data-os="tahoe" data-notch="true" data-lang="zh-Hans" data-accent="glacial" data-logo="glacial_fold">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,13 +10,14 @@
                "PingFang SC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans CJK SC", sans-serif;
     --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-    /* Signature Accent Palettes (Zero generic default blue!) */
-    /* 1. Amber Optical (Leica / Braun studio warmth) */
-    --accent: #E89336;
-    --accent-fg: #14110D;
-    --accent-soft: rgba(232, 147, 54, 0.18);
-    --accent-border: rgba(232, 147, 54, 0.38);
-    --accent-glow: rgba(232, 147, 54, 0.28);
+    /* Signature Accent Palettes — Glacial Cyan-Blue (Selected!) + Apple Blue reference */
+    /* 1. Glacial Cyan-Blue (Clear, luminous azure-to-aqua clarity) */
+    --accent: #12A8E8;
+    --accent-grad: linear-gradient(135deg, #0E9BF0 0%, #06B6D4 100%);
+    --accent-fg: #FFFFFF;
+    --accent-soft: rgba(18, 168, 232, 0.18);
+    --accent-border: rgba(18, 168, 232, 0.40);
+    --accent-glow: rgba(14, 155, 240, 0.30);
 
     --green: #30D158;
     --green-soft: rgba(48, 209, 88, 0.16);
@@ -24,13 +25,13 @@
     --amber-soft: rgba(255, 159, 10, 0.18);
     --red: #FF453A;
 
-    /* Dark Tahoe Liquid Glass defaults (warm obsidian + alpine slate) */
-    --wall-1: #0D1017;
-    --wall-2: #191E2A;
-    --wall-3: #231C1E;
-    --wall-glow-a: rgba(232, 147, 54, 0.24);
-    --wall-glow-b: rgba(120, 152, 196, 0.18);
-    --wall-glow-c: rgba(196, 114, 78, 0.18);
+    /* Dark Tahoe Liquid Glass defaults (clear midnight alpine glacier) */
+    --wall-1: #071422;
+    --wall-2: #0E253D;
+    --wall-3: #102B3B;
+    --wall-glow-a: rgba(14, 165, 233, 0.32);
+    --wall-glow-b: rgba(34, 211, 238, 0.24);
+    --wall-glow-c: rgba(56, 139, 253, 0.20);
 
     --menubar-bg: rgba(16, 22, 34, 0.44);
     --menubar-border: rgba(255, 255, 255, 0.12);
@@ -62,13 +63,14 @@
     --menubar-pad: 6px;
   }
 
-  /* Light Mode Base */
+  /* Light Mode Base (Glacial Cyan-Blue — calibrated crisp contrast on light macOS!) */
   html[data-theme="light"] {
-    --accent: #C76A10;
+    --accent: #0284C7;
+    --accent-grad: linear-gradient(135deg, #0084E6 0%, #08A8C4 100%);
     --accent-fg: #FFFFFF;
-    --accent-soft: rgba(199, 106, 16, 0.13);
-    --accent-border: rgba(199, 106, 16, 0.34);
-    --accent-glow: rgba(199, 106, 16, 0.24);
+    --accent-soft: rgba(2, 132, 199, 0.12);
+    --accent-border: rgba(2, 132, 199, 0.32);
+    --accent-glow: rgba(2, 132, 199, 0.24);
 
     --green: #248A3D;
     --green-soft: rgba(40, 167, 69, 0.13);
@@ -76,88 +78,50 @@
     --amber-soft: rgba(255, 149, 0, 0.15);
     --red: #D70015;
 
-    --wall-1: #E5DED5;
-    --wall-2: #EDF0F5;
-    --wall-3: #EFE2D3;
-    --wall-glow-a: rgba(236, 168, 96, 0.34);
-    --wall-glow-b: rgba(168, 198, 224, 0.32);
-    --wall-glow-c: rgba(238, 188, 156, 0.32);
+    --wall-1: #CBE6F6;
+    --wall-2: #E5F4FA;
+    --wall-3: #DDF0F5;
+    --wall-glow-a: rgba(56, 189, 248, 0.38);
+    --wall-glow-b: rgba(34, 211, 238, 0.30);
+    --wall-glow-c: rgba(125, 211, 252, 0.34);
 
-    --menubar-bg: rgba(248, 249, 252, 0.56);
-    --menubar-border: rgba(255, 255, 255, 0.62);
-    --menubar-text: rgba(18, 22, 28, 0.92);
+    --menubar-bg: rgba(246, 251, 255, 0.56);
+    --menubar-border: rgba(255, 255, 255, 0.65);
+    --menubar-text: rgba(15, 24, 34, 0.92);
 
-    --glass-bg: rgba(250, 251, 253, 0.60);
-    --glass-bg-elevated: rgba(252, 253, 255, 0.78);
-    --glass-sidebar: rgba(240, 242, 247, 0.56);
-    --glass-card: rgba(255, 255, 255, 0.58);
-    --glass-card-hover: rgba(255, 255, 255, 0.82);
-    --glass-border: rgba(255, 255, 255, 0.74);
+    --glass-bg: rgba(248, 252, 255, 0.62);
+    --glass-bg-elevated: rgba(252, 254, 255, 0.80);
+    --glass-sidebar: rgba(236, 246, 253, 0.58);
+    --glass-card: rgba(255, 255, 255, 0.62);
+    --glass-card-hover: rgba(255, 255, 255, 0.86);
+    --glass-border: rgba(255, 255, 255, 0.78);
     --glass-rim-top: rgba(255, 255, 255, 0.96);
-    --glass-rim-bottom: rgba(18, 24, 38, 0.08);
-    --glass-shadow: 0 22px 54px rgba(24, 28, 38, 0.14), 0 4px 14px rgba(24, 28, 38, 0.07);
+    --glass-rim-bottom: rgba(12, 48, 84, 0.08);
+    --glass-shadow: 0 22px 54px rgba(12, 44, 78, 0.14), 0 4px 14px rgba(12, 44, 78, 0.07);
 
-    --text-primary: rgba(18, 22, 28, 0.94);
-    --text-secondary: rgba(18, 22, 28, 0.62);
-    --text-tertiary: rgba(18, 22, 28, 0.42);
-    --divider: rgba(18, 22, 28, 0.09);
-    --input-bg: rgba(18, 22, 28, 0.06);
-  }
-
-  /* 2. Celadon Jade (Kyoto clarity & privacy zen) */
-  html[data-accent="jade"][data-theme="dark"] {
-    --accent: #32C48D;
-    --accent-fg: #071A13;
-    --accent-soft: rgba(50, 196, 141, 0.17);
-    --accent-border: rgba(50, 196, 141, 0.38);
-    --accent-glow: rgba(50, 196, 141, 0.26);
-    --wall-1: #091416;
-    --wall-2: #102429;
-    --wall-3: #141F2B;
-    --wall-glow-a: rgba(46, 196, 146, 0.26);
-    --wall-glow-b: rgba(102, 186, 206, 0.20);
-    --wall-glow-c: rgba(68, 138, 128, 0.22);
-  }
-  html[data-accent="jade"][data-theme="light"] {
-    --accent: #138A63;
-    --accent-fg: #FFFFFF;
-    --accent-soft: rgba(19, 138, 99, 0.13);
-    --accent-border: rgba(19, 138, 99, 0.34);
-    --accent-glow: rgba(19, 138, 99, 0.24);
-    --wall-1: #D6E6E2;
-    --wall-2: #EBF3F2;
-    --wall-3: #E3EAE5;
-    --wall-glow-a: rgba(88, 204, 166, 0.34);
-    --wall-glow-b: rgba(154, 212, 218, 0.32);
-    --wall-glow-c: rgba(192, 224, 204, 0.32);
+    --text-primary: rgba(14, 24, 34, 0.94);
+    --text-secondary: rgba(14, 24, 34, 0.62);
+    --text-tertiary: rgba(14, 24, 34, 0.42);
+    --divider: rgba(14, 24, 34, 0.09);
+    --input-bg: rgba(14, 24, 34, 0.055);
   }
 
-  /* 3. Titanium & Braun Signal Coral (Industrial Monochrome Luxury) */
-  html[data-accent="titanium"][data-theme="dark"] {
-    --accent: #F06449;
+  /* Optional comparison: Apple Precision Blue */
+  html[data-accent="appleblue"][data-theme="dark"] {
+    --accent: #0A84FF;
+    --accent-grad: linear-gradient(135deg, #2196FF 0%, #0066E6 100%);
     --accent-fg: #FFFFFF;
-    --accent-soft: rgba(240, 100, 73, 0.18);
-    --accent-border: rgba(240, 100, 73, 0.38);
-    --accent-glow: rgba(240, 100, 73, 0.28);
-    --wall-1: #101114;
-    --wall-2: #1B1D22;
-    --wall-3: #17161A;
-    --wall-glow-a: rgba(255, 255, 255, 0.10);
-    --wall-glow-b: rgba(240, 100, 73, 0.16);
-    --wall-glow-c: rgba(140, 148, 164, 0.14);
+    --accent-soft: rgba(10, 132, 255, 0.18);
+    --accent-border: rgba(10, 132, 255, 0.38);
+    --accent-glow: rgba(10, 132, 255, 0.28);
   }
-  html[data-accent="titanium"][data-theme="light"] {
-    --accent: #D6452B;
+  html[data-accent="appleblue"][data-theme="light"] {
+    --accent: #007AFF;
+    --accent-grad: linear-gradient(135deg, #1E90FF 0%, #0066E6 100%);
     --accent-fg: #FFFFFF;
-    --accent-soft: rgba(214, 69, 43, 0.12);
-    --accent-border: rgba(214, 69, 43, 0.32);
-    --accent-glow: rgba(214, 69, 43, 0.22);
-    --wall-1: #DFE2E6;
-    --wall-2: #EEF0F3;
-    --wall-3: #E8E6E4;
-    --wall-glow-a: rgba(255, 255, 255, 0.55);
-    --wall-glow-b: rgba(240, 120, 96, 0.20);
-    --wall-glow-c: rgba(182, 188, 198, 0.30);
+    --accent-soft: rgba(0, 122, 255, 0.13);
+    --accent-border: rgba(0, 122, 255, 0.34);
+    --accent-glow: rgba(0, 122, 255, 0.24);
   }
 
   /* macOS 15 Sequoia Material Fallback */
@@ -745,19 +709,11 @@
   }
   .nav-item:hover { background: var(--glass-card); }
   .nav-item.active {
-    background: var(--accent);
+    background: var(--accent-grad);
     color: var(--accent-fg);
     font-weight: 600;
-    box-shadow: 0 3px 10px var(--accent-glow);
+    box-shadow: 0 3px 12px var(--accent-glow);
   }
-  /* Titanium industrial theme: crisp frosted monochrome sidebar active pill with coral indicator dot */
-  html[data-accent="titanium"] .nav-item.active {
-    background: var(--glass-card-hover);
-    color: var(--text-primary);
-    box-shadow: inset 0 1px 0 var(--glass-rim-top), 0 2px 8px rgba(0,0,0,0.12);
-    border: 1px solid var(--divider);
-  }
-  html[data-accent="titanium"] .nav-item.active svg { color: var(--accent); opacity: 1; }
   .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.92; }
 
   .beta-pill-card {
@@ -849,7 +805,7 @@
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .switch.on { background: var(--accent); }
+  .switch.on { background: var(--accent-grad); }
   .switch.on::after { transform: translateX(16px); }
 
   /* Segmented Control */
@@ -1126,7 +1082,7 @@
     transition: background 0.14s ease, color 0.14s ease;
   }
   .dock-btn:hover { background: var(--glass-card-hover); color: var(--text-primary); }
-  .dock-btn.active { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  .dock-btn.active { background: var(--accent-grad); color: var(--accent-fg); font-weight: 600; }
   .swatch-dot {
     width: 10px;
     height: 10px;
@@ -1473,9 +1429,8 @@
     </div>
     <div class="dock-sep"></div>
     <div class="dock-group" title="Accent Theme">
-      <button class="dock-btn active" data-accent-btn="amber" onclick="setAccent('amber')"><span class="swatch-dot" style="background:#E89336"></span><span data-i18n="acc_amber">Amber</span></button>
-      <button class="dock-btn" data-accent-btn="jade" onclick="setAccent('jade')"><span class="swatch-dot" style="background:#32C48D"></span><span data-i18n="acc_jade">Jade</span></button>
-      <button class="dock-btn" data-accent-btn="titanium" onclick="setAccent('titanium')"><span class="swatch-dot" style="background:linear-gradient(135deg,#D4D8DF 50%,#F06449 50%)"></span><span data-i18n="acc_titanium">Titanium</span></button>
+      <button class="dock-btn active" data-accent-btn="glacial" onclick="setAccent('glacial')"><span class="swatch-dot" style="background:linear-gradient(135deg,#0E9BF0,#06B6D4)"></span><span data-i18n="acc_glacial">Glacial Cyan</span></button>
+      <button class="dock-btn" data-accent-btn="appleblue" onclick="setAccent('appleblue')"><span class="swatch-dot" style="background:#007AFF"></span><span data-i18n="acc_appleblue">Apple Blue</span></button>
     </div>
     <div class="dock-sep"></div>
     <div class="dock-group">
@@ -1518,12 +1473,11 @@ const I18N = {
     btn_keep_zero: "Keep Zero Screen Recording", btn_enable_live: "Grant & Enable",
     dock_float: "Floating Bar", dock_inline: "Inline", dock_privacy: "Privacy ⌘⇧P", dock_search: "Search ⌘⇧M",
     dock_settings: "Settings", dock_dark: "Dark", dock_light: "Light", dock_notch: "Notch",
-    acc_amber: "Amber", acc_jade: "Jade", acc_titanium: "Titanium",
-    studio_title: "Logo & Accent Studio (Prototype Picker)", studio_desc: "Compare 3 custom icon concepts and 3 non-blue signature accents live.",
-    logo_a_n: "A · Shutter Fold", logo_a_s: "Optical chevron folding top clutter away",
-    logo_b_n: "B · Layered Glass", logo_b_s: "Top menu bar + floating Liquid Glass pill",
-    logo_c_n: "C · Precision Sweep", logo_c_s: "Architectural light blade clearing the bar",
-    acc_amber_d: "Leica Warm Amber", acc_jade_d: "Celadon Zen Jade", acc_titanium_d: "Titanium + Coral Dot",
+    acc_glacial: "Glacial Cyan", acc_appleblue: "Apple Blue",
+    studio_title: "Glacial Cyan-Blue Logo Studio (3 New Concepts)", studio_desc: "Compare 3 crystalline macOS-native icons side-by-side in Light & Dark modes.",
+    logo_1_n: "1 · Classic Glass Pro", logo_1_s: "Refined v1 icon with crystal menu bar & crisp fold arrow",
+    logo_2_n: "2 · Floating Lens", logo_2_s: "Top notch bar + luminous floating Liquid Glass capsule",
+    logo_3_n: "3 · Glacial Cascade", logo_3_s: "Frosted translucent glass layers sliding cleanly right",
     z_visible: "Visible", z_hidden: "Hidden", z_always: "Always Hidden",
     // Settings - General
     g_login_t: "Launch at Login", g_login_d: "Uses native macOS Login Items (SMAppService) with under 35 MB idle memory.",
@@ -1595,12 +1549,11 @@ const I18N = {
     btn_keep_zero: "保持零录屏权限", btn_enable_live: "确认并开启",
     dock_float: "Liquid Glass 悬浮栏", dock_inline: "行内展开", dock_privacy: "一键清屏 ⌘⇧P", dock_search: "快捷键搜索 ⌘⇧M",
     dock_settings: "设置中心", dock_dark: "深色", dock_light: "浅色", dock_notch: "刘海屏",
-    acc_amber: "琥珀金", acc_jade: "青瓷绿", acc_titanium: "钛银珊瑚",
-    studio_title: "Logo 与点睛色选型（非蓝色专属方案）", studio_desc: "点击实时切换 3 款全新原创 Logo 与 3 套去蓝化质感点睛色，全局联动预览。",
-    logo_a_n: "A · 光闸折叠", logo_a_s: "顶部菜单栏经精密光闸向左收拢留白",
-    logo_b_n: "B · 双层浮镜", logo_b_s: "顶栏与下方 Liquid Glass 悬浮胶囊呼应",
-    logo_c_n: "C · 极简清刃", logo_c_s: "精密光学斜刃一扫杂乱，工业极简感",
-    acc_amber_d: "莱卡暖琥珀", acc_jade_d: "清透青瓷绿", acc_titanium_d: "钛银极简+微珊瑚点",
+    acc_glacial: "冰川蓝青", acc_appleblue: "苹果蓝",
+    studio_title: "清透冰川蓝青 · 3 款全新原生 Logo 对比", studio_desc: "点击实时切换应用图标，可在底部一键切浅色/深色对比原生 macOS 质感。",
+    logo_1_n: "1 · 晴空精修款（经典升级）", logo_1_s: "延续初版清爽蓝底与窗口结构，升级冰川玻璃高光与折叠语义",
+    logo_2_n: "2 · 液态浮镜（悬浮栏专属）", logo_2_s: "顶部刘海与细菜单栏 + 下方通透发光的 Liquid Glass 胶囊",
+    logo_3_n: "3 · 冰川清拢（极简光感）", logo_3_s: "清透冰蓝底 + 叠层磨砂滑片向右收净，像 Apple 原生组件图标",
     z_visible: "常驻区", z_hidden: "隐藏区", z_always: "彻底隐藏",
     g_login_t: "登录时自动启动", g_login_d: "采用原生 SMAppService 注册，后台常驻内存低于 35 MB。",
     g_ind_t: "菜单栏指示图标", g_ind_d: "位于常驻区与隐藏区之间的极简控制图标样式。",
@@ -1666,12 +1619,11 @@ const I18N = {
     btn_keep_zero: "画面収録なしで続行", btn_enable_live: "許可して有効化",
     dock_float: "フローティングバー", dock_inline: "インライン", dock_privacy: "一時非表示 ⌘⇧P", dock_search: "検索 ⌘⇧M",
     dock_settings: "設定", dock_dark: "ダーク", dock_light: "ライト", dock_notch: "ノッチ",
-    acc_amber: "アンバー", acc_jade: "青磁", acc_titanium: "チタン",
-    studio_title: "ロゴ & アクセントカラー選定", studio_desc: "ブルーを使わない 3 種のアクセント色と 3 案のオリジナルロゴを即時比較。",
-    logo_a_n: "A・シャッター収納", logo_a_s: "上部バーのアイコンを精密に折り畳む意匠",
-    logo_b_n: "B・二層フロート", logo_b_s: "メニューバーと下の Liquid Glass を象徴",
-    logo_c_n: "C・ミニマルブレード", logo_c_s: "一閃で雑多さを払う工業デザイン調",
-    acc_amber_d: "ライカ・アンバー", acc_jade_d: "京都・青磁ジェイド", acc_titanium_d: "チタン＋コーラル点",
+    acc_glacial: "氷河ブルー", acc_appleblue: "Appleブルー",
+    studio_title: "氷河シアンブルー・新ロゴ 3 案比較", studio_desc: "ライト／ダーク切替で macOS ネイティブの透明感を確認できます。",
+    logo_1_n: "1・クラシック進化版", logo_1_s: "初代ブルーの清潔感を磨き上げたガラス仕様",
+    logo_2_n: "2・フローティングレンズ", logo_2_s: "ノッチ直下に浮かぶ Liquid Glass カプセルを表現",
+    logo_3_n: "3・グレイシャルフォールド", logo_3_s: "透き通るガラス層が右へすっきり収まる意匠",
     z_visible: "常時表示", z_hidden: "非表示", z_always: "常に非表示",
     g_login_t: "ログイン時に起動", g_login_d: "macOS 標準の SMAppService を使用。待機メモリ 35 MB 未満。",
     g_ind_t: "メニューバーのインジケータ", g_ind_d: "常時表示と非表示ゾーンの境界に置くアイコンスタイル。",
@@ -1737,12 +1689,11 @@ const I18N = {
     btn_keep_zero: "화면 기록 없이 유지", btn_enable_live: "동의 후 켜기",
     dock_float: "플로팅 바", dock_inline: "인라인", dock_privacy: "화면 정리 ⌘⇧P", dock_search: "검색 ⌘⇧M",
     dock_settings: "설정", dock_dark: "다크", dock_light: "라이트", dock_notch: "노치",
-    acc_amber: "앰버", acc_jade: "청자", acc_titanium: "티타늄",
-    studio_title: "로고 & 포인트 컬러 비교", studio_desc: "흔한 블루 대신 3가지 시그니처 컬러와 3가지 오리지널 로고를 실시간 비교하세요.",
-    logo_a_n: "A · 셔터 폴드", logo_a_s: "상단 아이콘을 정밀 셔터로 접어 비우는 형상",
-    logo_b_n: "B · 레이어드 글래스", logo_b_s: "메뉴 막대와 아래 플로팅 글래스 캡슐 조화",
-    logo_c_n: "C · 프리시전 스윕", logo_c_s: "광학 사선으로 복잡함을 단번에 비우는 미니멀",
-    acc_amber_d: "라이카 웜 앰버", acc_jade_d: "청자 제이드", acc_titanium_d: "티타늄+코럴 도트",
+    acc_glacial: "글래셜 시안", acc_appleblue: "애플 블루",
+    studio_title: "글래셜 시안 블루 · 새 로고 3종 비교", studio_desc: "라이트/다크 모드에서 macOS 네이티브 아이콘 감성을 바로 비교해 보세요.",
+    logo_1_n: "1 · 클래식 글래스 Pro", logo_1_s: "첫 번째 깔끔한 블루 창 아이콘의 입체 유리 업그레이드",
+    logo_2_n: "2 · 플로팅 렌즈", logo_2_s: "상단 노치 바와 아래 떠 있는 Liquid Glass 캡슐",
+    logo_3_n: "3 · 글래셜 폴드", logo_3_s: "투명한 빙하 유리 레이어가 깔끔하게 접히는 미니멀",
     z_visible: "상시 표시", z_hidden: "숨김", z_always: "항상 숨김",
     g_login_t: "로그인 시 자동 실행", g_login_d: "macOS 기본 SMAppService 사용 · 대기 메모리 35 MB 미만.",
     g_ind_t: "메뉴 막대 표시 아이콘", g_ind_d: "상시 표시와 숨김 영역 사이에 놓이는 미니멀 아이콘 스타일.",
@@ -1852,93 +1803,96 @@ const IND_SVGS = {
 };
 
 const ACCENT_META = {
-  amber:    { c1: "#F4B459", c2: "#C96A10", darkBg1: "#25201D", darkBg2: "#131110", tint: "#E89336" },
-  jade:     { c1: "#58E0AC", c2: "#138A63", darkBg1: "#192624", darkBg2: "#0D1514", tint: "#32C48D" },
-  titanium: { c1: "#FF785A", c2: "#D13D24", darkBg1: "#2A2D33", darkBg2: "#14161A", tint: "#F06449" }
+  glacial:   { top: "#38D6EE", mid: "#0C96EC", bot: "#025CC4", soft: "#A5F3FC" },
+  appleblue: { top: "#42B0FF", mid: "#0A84FF", bot: "#0051D5", soft: "#BAE6FD" }
 };
 
 function renderLogoSVG(logoKey, accentKey, uid) {
-  const a = ACCENT_META[accentKey] || ACCENT_META.amber;
-  if (logoKey === "shutter") {
-    /* Logo A: Shutter Fold — machined dark glass squircle with top menu bar strip, subtle fading left dots folded cleanly behind a glowing optical chevron shutter */
+  const a = ACCENT_META[accentKey] || ACCENT_META.glacial;
+  if (logoKey === "classic_pro") {
+    /* Logo 1: Classic Glass Pro — refined evolution of the crisp v1 blue macOS window/menubar icon with genuine glacial-cyan glass depth */
     return `
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bg_${uid}" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${a.darkBg1}"/><stop offset="100%" stop-color="${a.darkBg2}"/>
+        <linearGradient id="bg_${uid}" x1="10" y1="2" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="${a.top}"/>
+          <stop offset="52%" stop-color="${a.mid}"/>
+          <stop offset="100%" stop-color="${a.bot}"/>
         </linearGradient>
-        <linearGradient id="ac_${uid}" x1="18" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${a.c1}"/><stop offset="100%" stop-color="${a.c2}"/>
+        <linearGradient id="glass_${uid}" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+          <stop offset="100%" stop-color="#E6F8FF" stop-opacity="0.82"/>
         </linearGradient>
-        <radialGradient id="gl_${uid}" cx="70%" cy="22%" r="65%">
-          <stop offset="0%" stop-color="${a.tint}" stop-opacity="0.34"/><stop offset="100%" stop-color="${a.tint}" stop-opacity="0"/>
+        <radialGradient id="sheen_${uid}" cx="30%" cy="15%" r="72%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.44"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
         </radialGradient>
       </defs>
       <rect width="64" height="64" rx="15" fill="url(#bg_${uid})"/>
-      <rect width="64" height="64" rx="15" fill="url(#gl_${uid})"/>
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-      <!-- Simulated Menu Bar Glass Track -->
-      <rect x="9" y="13" width="46" height="14" rx="7" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-      <!-- Receding tucked icons on left -->
-      <circle cx="17" cy="20" r="2.2" fill="rgba(255,255,255,0.22)"/>
-      <circle cx="24" cy="20" r="2.2" fill="rgba(255,255,255,0.44)"/>
-      <!-- Luminous precision shutter pill on right -->
-      <rect x="30" y="15.5" width="22.5" height="9" rx="4.5" fill="url(#ac_${uid})"/>
-      <path d="M36.8 17.6L34.2 20L36.8 22.4" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
-      <!-- Clean open serene workspace plane underneath -->
-      <rect x="9" y="34" width="46" height="18" rx="7" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
-      <path d="M18 43h28" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="46" cy="43" r="2.4" fill="${a.c1}"/>
+      <rect width="64" height="64" rx="15" fill="url(#sheen_${uid})"/>
+      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(255,255,255,0.42)" stroke-width="1.4"/>
+      <!-- Frosted macOS screen card inside -->
+      <rect x="10" y="13" width="44" height="38" rx="9" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+      <!-- Crisp bright top menu bar strip -->
+      <path d="M10.75 22C10.75 17.44 14.44 13.75 19 13.75H45C49.56 13.75 53.25 17.44 53.25 22V24.5H10.75V22Z" fill="url(#glass_${uid})"/>
+      <!-- Subtle menu bar dots cleanly tucked right -->
+      <circle cx="18" cy="19.2" r="1.9" fill="${a.bot}" opacity="0.28"/>
+      <circle cx="24" cy="19.2" r="1.9" fill="${a.bot}" opacity="0.52"/>
+      <rect x="37.5" y="17.3" width="10.5" height="3.8" rx="1.9" fill="${a.mid}"/>
+      <!-- Clean optical fold chevron in the serene open window -->
+      <path d="M35.5 31.5L28 38L35.5 44.5" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
-  } else if (logoKey === "layered") {
-    /* Logo B: Layered Glass — architectural floating Liquid Glass pill suspended below the top notch bar */
+  } else if (logoKey === "floating_lens") {
+    /* Logo 2: Floating Lens — crystal glacial squircle with slim top notch bar + glowing floating Liquid Glass pill below */
     return `
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bg_${uid}" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${a.darkBg1}"/><stop offset="100%" stop-color="${a.darkBg2}"/>
+        <linearGradient id="bg_${uid}" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="${a.top}"/>
+          <stop offset="56%" stop-color="${a.mid}"/>
+          <stop offset="100%" stop-color="${a.bot}"/>
         </linearGradient>
-        <linearGradient id="ac_${uid}" x1="12" y1="16" x2="52" y2="48" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${a.c1}"/><stop offset="100%" stop-color="${a.c2}"/>
+        <linearGradient id="pill_${uid}" x1="12" y1="28" x2="52" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+          <stop offset="100%" stop-color="#D8F5FF" stop-opacity="0.80"/>
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="15" fill="url(#bg_${uid})"/>
-      <ellipse cx="32" cy="36" rx="22" ry="12" fill="${a.tint}" opacity="0.24"/>
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-      <!-- Top Notch silhouette -->
-      <path d="M22 0.8h20v5.2a4.5 4.5 0 0 1-4.5 4.5h-11A4.5 4.5 0 0 1 22 6V0.8z" fill="#060709" stroke="rgba(255,255,255,0.12)" stroke-width="0.9"/>
-      <!-- Upper slim menu bar -->
-      <rect x="10" y="17" width="44" height="9" rx="4.5" fill="rgba(255,255,255,0.13)" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
-      <circle cx="48.5" cy="21.5" r="2.2" fill="${a.c1}"/>
-      <!-- Floating Liquid Glass Capsule suspended beneath -->
-      <rect x="13" y="32" width="38" height="19" rx="9.5" fill="url(#ac_${uid})" fill-opacity="0.22" stroke="url(#ac_${uid})" stroke-width="1.8"/>
-      <circle cx="23.5" cy="41.5" r="3.2" fill="#FFFFFF" opacity="0.92"/>
-      <circle cx="32" cy="41.5" r="3.2" fill="${a.c1}"/>
-      <circle cx="40.5" cy="41.5" r="3.2" fill="#FFFFFF" opacity="0.52"/>
+      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(255,255,255,0.44)" stroke-width="1.4"/>
+      <!-- Slim frosted top menu bar with notch cutout feel -->
+      <rect x="9" y="13" width="46" height="9.5" rx="4.75" fill="rgba(255,255,255,0.28)" stroke="rgba(255,255,255,0.52)" stroke-width="1.1"/>
+      <rect x="25" y="13" width="14" height="5.5" rx="2.75" fill="${a.bot}" opacity="0.58"/>
+      <circle cx="48.5" cy="17.75" r="2.1" fill="#FFFFFF"/>
+      <!-- Floating Liquid Glass capsule suspended below -->
+      <rect x="11" y="29" width="42" height="21" rx="10.5" fill="url(#pill_${uid})" stroke="#FFFFFF" stroke-width="1.4"/>
+      <!-- Crisp minimal app marks inside the floating capsule -->
+      <rect x="17.5" y="35.5" width="8" height="8" rx="2.6" fill="${a.mid}"/>
+      <circle cx="32" cy="39.5" r="4" fill="${a.top}"/>
+      <path d="M40.5 36.8L43.5 39.5L40.5 42.2" stroke="${a.bot}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
   } else {
-    /* Logo C: Precision Sweep — Braun / Leica minimal diagonal light blade clearing dots into pure calm */
+    /* Logo 3: Glacial Cascade — ultra-clean Apple Weather/Freeform inspired overlapping frosted glass panes sliding into calm clarity */
     return `
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bg_${uid}" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${a.darkBg1}"/><stop offset="100%" stop-color="${a.darkBg2}"/>
+        <linearGradient id="bg_${uid}" x1="12" y1="0" x2="52" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#F2FCFF"/>
+          <stop offset="100%" stop-color="#CDEEFF"/>
         </linearGradient>
-        <linearGradient id="blade_${uid}" x1="20" y1="12" x2="44" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="${a.c1}"/><stop offset="100%" stop-color="${a.c2}"/>
+        <linearGradient id="front_${uid}" x1="16" y1="14" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="${a.top}"/>
+          <stop offset="100%" stop-color="${a.bot}"/>
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="15" fill="url(#bg_${uid})"/>
-      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-      <!-- Precision architectural track -->
-      <rect x="10" y="22" width="44" height="20" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)" stroke-width="1.2"/>
-      <!-- Subtle muted clutter on left -->
-      <circle cx="18" cy="32" r="2.2" fill="rgba(255,255,255,0.22)"/>
-      <circle cx="25" cy="32" r="2.2" fill="rgba(255,255,255,0.38)"/>
-      <!-- Glowing optical sweep blade dividing clutter from pure calm -->
-      <path d="M35.5 13L29.5 51" stroke="url(#blade_${uid})" stroke-width="3.6" stroke-linecap="round"/>
-      <!-- Single serene status dot on the clear side -->
-      <circle cx="45" cy="32" r="3.4" fill="${a.c1}"/>
+      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" stroke="rgba(12,150,236,0.22)" stroke-width="1.4"/>
+      <!-- Back tucked translucent cyan card -->
+      <rect x="10" y="18" width="24" height="28" rx="9" fill="${a.mid}" opacity="0.24"/>
+      <!-- Middle tucked glass strip -->
+      <rect x="17" y="15" width="26" height="34" rx="10" fill="${a.mid}" opacity="0.46"/>
+      <!-- Front crystal azure-cyan glass pane with clean fold chevron -->
+      <rect x="24" y="12" width="30" height="40" rx="11" fill="url(#front_${uid})" stroke="rgba(255,255,255,0.62)" stroke-width="1.3"/>
+      <path d="M41.5 26L35 32L41.5 38" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`;
   }
 }
@@ -1946,10 +1900,10 @@ function renderLogoSVG(logoKey, accentKey, uid) {
 /* ==================== APP STATE ==================== */
 const state = {
   lang: "zh-Hans",
-  theme: "dark",
+  theme: "light",
   os: "tahoe",
-  accent: "amber",    // amber | jade | titanium
-  logo: "shutter",    // shutter | layered | sweep
+  accent: "glacial",      // glacial | appleblue
+  logo: "glacial_fold",   // classic_pro | floating_lens | glacial_fold
   notch: true,
   barState: "expandedFloating", // collapsed | expandedInline | expandedFloating | reordering | privacyCleared
   prevBarState: "expandedFloating",
@@ -2247,28 +2201,14 @@ function renderSettingsContent() {
         </div>
         <div class="studio-grid">
           ${[
-            { k: "shutter", n: t("logo_a_n"), s: t("logo_a_s") },
-            { k: "layered", n: t("logo_b_n"), s: t("logo_b_s") },
-            { k: "sweep",   n: t("logo_c_n"), s: t("logo_c_s") }
+            { k: "classic_pro",   n: t("logo_1_n"), s: t("logo_1_s") },
+            { k: "floating_lens", n: t("logo_2_n"), s: t("logo_2_s") },
+            { k: "glacial_fold",  n: t("logo_3_n"), s: t("logo_3_s") }
           ].map(l => `
             <button class="logo-choice ${state.logo===l.k?"active":""}" onclick="setLogo('${l.k}')">
               <div class="logo-preview-box">${renderLogoSVG(l.k, state.accent, 'card_' + l.k)}</div>
               <div class="lc-name">${l.n}</div>
               <div class="lc-sub">${l.s}</div>
-            </button>`).join("")}
-        </div>
-        <div class="accent-strip">
-          ${[
-            { k: "amber",    n: t("acc_amber"),    d: t("acc_amber_d"),    orb: "linear-gradient(135deg,#F4B459,#C76A10)" },
-            { k: "jade",     n: t("acc_jade"),     d: t("acc_jade_d"),     orb: "linear-gradient(135deg,#58E0AC,#138A63)" },
-            { k: "titanium", n: t("acc_titanium"), d: t("acc_titanium_d"), orb: "linear-gradient(135deg,#D8DCE3 48%,#F06449 52%)" }
-          ].map(a => `
-            <button class="accent-pill-opt ${state.accent===a.k?"active":""}" onclick="setAccent('${a.k}')">
-              <span class="accent-orb" style="background:${a.orb}"></span>
-              <div style="min-width:0;">
-                <div style="font-size:12px;font-weight:600;line-height:1.2;">${a.n}</div>
-                <div style="font-size:10.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.d}</div>
-              </div>
             </button>`).join("")}
         </div>
       </div>
@@ -2720,10 +2660,11 @@ window.addEventListener("keydown", (e) => {
   }
 });
 
-// Initialize default state (Approved: Titanium + Braun Signal Coral + Logo C Precision Sweep)
+// Initialize default state (Glacial Cyan-Blue + 3 New Logos — starts in Light mode so user immediately verifies native macOS clarity!)
 setSpacing("compact", I18N["zh-Hans"].s_compact, true);
-setAccent("titanium");
-setLogo("sweep");
+setTheme("light");
+setAccent("glacial");
+setLogo("glacial_fold");
 setLang("zh-Hans");
 setBarState("expandedFloating");
 </script>

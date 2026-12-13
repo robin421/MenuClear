@@ -2,20 +2,29 @@ import AppKit
 import SwiftUI
 
 /// MenuClear Approved Brand System:
-/// - Logo: C · Precision Sweep (machined dark titanium squircle + optical coral sweep blade)
-/// - Accent: Titanium Monochrome + Braun Signal Coral (zero generic default blue)
+/// - Logo: 3 · Glacial Cascade (crystalline ice tile + layered frosted glass sliding into an azure-cyan fold pane)
+/// - Accent: Glacial Cyan-Blue (#0284C7 Light / #12A8E8 Dark, luminous #0E9BF0 -> #06B6D4 gradient)
 enum BrandTheme {
-    /// Braun Signal Coral: #F06449 (Dark) / #D6452B (Light)
-    static let coralAccent = Color(nsColor: NSColor(name: nil) { appearance in
+    /// Glacial Cyan-Blue primary accent: #12A8E8 (Dark) / #0284C7 (Light)
+    static let glacialAccent = Color(nsColor: NSColor(name: nil) { appearance in
         if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
-            return NSColor(red: 0.941, green: 0.392, blue: 0.286, alpha: 1.0)
+            return NSColor(red: 0.071, green: 0.659, blue: 0.910, alpha: 1.0)
         } else {
-            return NSColor(red: 0.839, green: 0.271, blue: 0.169, alpha: 1.0)
+            return NSColor(red: 0.008, green: 0.518, blue: 0.780, alpha: 1.0)
         }
     })
 
-    static let coralSoft = coralAccent.opacity(0.16)
-    static let coralBorder = coralAccent.opacity(0.36)
+    static let glacialGradient = LinearGradient(
+        colors: [
+            Color(red: 0.055, green: 0.608, blue: 0.941),
+            Color(red: 0.024, green: 0.714, blue: 0.831)
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    static let glacialSoft = glacialAccent.opacity(0.14)
+    static let glacialBorder = glacialAccent.opacity(0.36)
 
     static let privacyGreen = Color(nsColor: NSColor(name: nil) { appearance in
         if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
@@ -33,19 +42,11 @@ enum BrandTheme {
         }
     })
 
-    static let titaniumCardFill = Color(nsColor: NSColor(name: nil) { appearance in
+    static let cardFill = Color(nsColor: NSColor(name: nil) { appearance in
         if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
             return NSColor.white.withAlphaComponent(0.065)
         } else {
-            return NSColor.black.withAlphaComponent(0.038)
-        }
-    })
-
-    static let titaniumSelectedSidebarFill = Color(nsColor: NSColor(name: nil) { appearance in
-        if appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua {
-            return NSColor.white.withAlphaComponent(0.12)
-        } else {
-            return NSColor.white.withAlphaComponent(0.86)
+            return NSColor.black.withAlphaComponent(0.035)
         }
     })
 
@@ -58,72 +59,79 @@ enum BrandTheme {
     })
 }
 
-/// Bespoke Vector Brand Mark: Logo C · Precision Sweep
-/// Scales cleanly from 16pt to 1024pt with crisp optical geometry.
-struct PrecisionSweepLogoView: View {
+/// Bespoke Vector Brand Mark: Logo 3 · Glacial Cascade
+/// Soft glacial-ice squircle with overlapping translucent panes cascading into a luminous cyan-blue fold card.
+struct GlacialCascadeLogoView: View {
     var size: CGFloat = 34
 
     var body: some View {
         let corner = size * 0.235
         ZStack {
+            // Soft glacial ice-blue base tile
             RoundedRectangle(cornerRadius: corner, style: .continuous)
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color(red: 0.165, green: 0.176, blue: 0.200),
-                            Color(red: 0.078, green: 0.086, blue: 0.102)
+                            Color(red: 0.949, green: 0.988, blue: 1.0),
+                            Color(red: 0.804, green: 0.933, blue: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: corner, style: .continuous)
+                        .strokeBorder(Color(red: 0.047, green: 0.588, blue: 0.925).opacity(0.24), lineWidth: max(0.75, size * 0.022))
+                )
+
+            // Back tucked pane
+            RoundedRectangle(cornerRadius: size * 0.14, style: .continuous)
+                .fill(Color(red: 0.047, green: 0.588, blue: 0.925).opacity(0.24))
+                .frame(width: size * 0.375, height: size * 0.438)
+                .offset(x: -size * 0.156)
+
+            // Middle translucent pane
+            RoundedRectangle(cornerRadius: size * 0.156, style: .continuous)
+                .fill(Color(red: 0.047, green: 0.588, blue: 0.925).opacity(0.46))
+                .frame(width: size * 0.406, height: size * 0.531)
+                .offset(x: -size * 0.031)
+
+            // Front crystal glacial cyan-blue glass pane
+            RoundedRectangle(cornerRadius: size * 0.172, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.220, green: 0.839, blue: 0.933),
+                            Color(red: 0.047, green: 0.588, blue: 0.925),
+                            Color(red: 0.008, green: 0.361, blue: 0.769)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: corner, style: .continuous)
-                        .strokeBorder(Color.white.opacity(0.18), lineWidth: max(0.75, size * 0.024))
+                    RoundedRectangle(cornerRadius: size * 0.172, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.62), lineWidth: max(0.7, size * 0.02))
                 )
+                .frame(width: size * 0.469, height: size * 0.625)
+                .offset(x: size * 0.109)
 
-            // Inner architectural menu bar track
-            Capsule()
-                .fill(Color.white.opacity(0.065))
-                .overlay(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: max(0.6, size * 0.019)))
-                .frame(width: size * 0.69, height: size * 0.31)
-
-            // Muted receding clutter dots on left
-            HStack(spacing: size * 0.06) {
-                Circle().fill(Color.white.opacity(0.22)).frame(width: size * 0.068, height: size * 0.068)
-                Circle().fill(Color.white.opacity(0.40)).frame(width: size * 0.068, height: size * 0.068)
-                Spacer()
-                Circle()
-                    .fill(Color(red: 1.0, green: 0.471, blue: 0.353))
-                    .frame(width: size * 0.106, height: size * 0.106)
-            }
-            .frame(width: size * 0.50)
-
-            // Diagonal optical coral sweep blade
+            // Crisp white optical fold chevron
             Path { path in
-                path.move(to: CGPoint(x: size * 0.555, y: size * 0.205))
-                path.addLine(to: CGPoint(x: size * 0.460, y: size * 0.795))
+                path.move(to: CGPoint(x: size * 0.648, y: size * 0.406))
+                path.addLine(to: CGPoint(x: size * 0.547, y: size * 0.500))
+                path.addLine(to: CGPoint(x: size * 0.648, y: size * 0.594))
             }
-            .stroke(
-                LinearGradient(
-                    colors: [
-                        Color(red: 1.0, green: 0.471, blue: 0.353),
-                        Color(red: 0.820, green: 0.239, blue: 0.141)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ),
-                style: StrokeStyle(lineWidth: max(1.6, size * 0.056), lineCap: .round)
-            )
+            .stroke(Color.white, style: StrokeStyle(lineWidth: max(1.6, size * 0.052), lineCap: .round, lineJoin: .round))
         }
         .frame(width: size, height: size)
-        .shadow(color: Color.black.opacity(0.28), radius: size * 0.14, y: size * 0.06)
+        .shadow(color: Color(red: 0.008, green: 0.361, blue: 0.769).opacity(0.24), radius: size * 0.14, y: size * 0.06)
     }
 }
 
 /// Adaptive Surface Modifier:
 /// - macOS 26 Tahoe: Native SwiftUI Liquid Glass (`.glassEffect(.regular, in:)`)
-/// - macOS 15 Sequoia: Graceful `.ultraThinMaterial` + 0.5pt specular border + elevation shadow
+/// - macOS 15 Sequoia: Graceful `.ultraThinMaterial` + 0.75pt specular rim + elevation shadow
 struct AdaptiveGlassSurface<S: InsettableShape>: ViewModifier {
     let shape: S
     let interactive: Bool
@@ -133,15 +141,15 @@ struct AdaptiveGlassSurface<S: InsettableShape>: ViewModifier {
         if #available(macOS 26.0, *) {
             content
                 .glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
-                .shadow(color: Color.black.opacity(0.26), radius: 22, y: 10)
+                .shadow(color: Color.black.opacity(0.22), radius: 22, y: 10)
         } else {
             content
                 .background(.ultraThinMaterial, in: shape)
                 .overlay(
                     shape
-                        .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.75)
+                        .strokeBorder(Color.white.opacity(0.20), lineWidth: 0.75)
                 )
-                .shadow(color: Color.black.opacity(0.28), radius: 20, y: 10)
+                .shadow(color: Color.black.opacity(0.24), radius: 20, y: 10)
         }
     }
 }
@@ -156,7 +164,7 @@ extension View {
     }
 }
 
-/// Reusable Titanium Settings Card Container
+/// Reusable Native macOS Settings Card Container
 struct TitaniumGroupCard<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
@@ -164,7 +172,7 @@ struct TitaniumGroupCard<Content: View>: View {
         VStack(spacing: 0) {
             content()
         }
-        .background(BrandTheme.titaniumCardFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(BrandTheme.cardFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(BrandTheme.subtleBorder, lineWidth: 0.75)
@@ -172,7 +180,7 @@ struct TitaniumGroupCard<Content: View>: View {
     }
 }
 
-/// Small keyboard shortcut badge matching prototype aesthetic
+/// Small keyboard shortcut badge
 struct KeycapBadge: View {
     let text: String
 
@@ -182,7 +190,7 @@ struct KeycapBadge: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
-            .background(BrandTheme.titaniumCardFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(BrandTheme.cardFill, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 6, style: .continuous)
                     .strokeBorder(BrandTheme.subtleBorder, lineWidth: 0.75)

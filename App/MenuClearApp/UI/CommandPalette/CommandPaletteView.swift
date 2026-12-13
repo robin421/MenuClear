@@ -23,7 +23,7 @@ struct CommandPaletteView: View {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(BrandTheme.coralAccent)
+                    .foregroundStyle(BrandTheme.glacialAccent)
 
                 TextField(String(localized: "palette.placeholder"), text: $query)
                     .textFieldStyle(.plain)
@@ -45,7 +45,7 @@ struct CommandPaletteView: View {
                 VStack(spacing: 10) {
                     Image(systemName: "hand.raised.circle")
                         .font(.system(size: 28))
-                        .foregroundStyle(BrandTheme.coralAccent)
+                        .foregroundStyle(BrandTheme.glacialAccent)
                     Text(String(localized: "onboarding.step2.body"))
                         .font(.system(size: 12.5))
                         .foregroundStyle(.secondary)
@@ -56,7 +56,7 @@ struct CommandPaletteView: View {
                         onDismiss()
                     }
                     .buttonStyle(.borderedProminent)
-                    .tint(BrandTheme.coralAccent)
+                    .tint(BrandTheme.glacialAccent)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if rankedItems.isEmpty {
@@ -172,11 +172,11 @@ struct CommandPaletteView: View {
         .padding(.vertical, 7)
         .background(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(selected ? BrandTheme.coralSoft : .clear)
+                .fill(selected ? BrandTheme.glacialSoft : .clear)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(selected ? BrandTheme.coralBorder : .clear, lineWidth: 0.75)
+                .strokeBorder(selected ? BrandTheme.glacialBorder : .clear, lineWidth: 0.75)
         )
     }
 }
@@ -191,8 +191,8 @@ struct ZoneBadgeView: View {
         switch zone {
         case .hidden:
             label = String(localized: "zone.hidden")
-            fg = BrandTheme.coralAccent
-            bg = BrandTheme.coralSoft
+            fg = BrandTheme.glacialAccent
+            bg = BrandTheme.glacialSoft
         case .alwaysHidden:
             label = String(localized: "zone.always")
             fg = BrandTheme.cautionAmber
@@ -200,7 +200,7 @@ struct ZoneBadgeView: View {
         default:
             label = String(localized: "zone.visible")
             fg = .secondary
-            bg = BrandTheme.titaniumCardFill
+            bg = BrandTheme.cardFill
         }
 
         return Text(label)
