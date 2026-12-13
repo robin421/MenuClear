@@ -1,0 +1,710 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "app.beta.badge" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro Unlocked (Beta)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Pro 機能解放中 (Beta)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Pro 베타 무료 개방" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Pro 公测全解锁" } }
+      }
+    },
+    "app.beta.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Zero Screen Recording by default. All Pro tools are free during v1.0 preview." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "初期設定で画面収録は不要。v1.0 ベータ中は全 Pro 機能を無料開放。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기본 화면 기록 권한 없음. v1.0 베타 기간 모든 Pro 기능 무료 제공." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "默认零录屏权限。v1.0 公测期所有 Pro 功能限时免费体验。" } }
+      }
+    },
+    "app.subtitle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "v1.0 Public Beta" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "v1.0 パブリックベータ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "v1.0 퍼블릭 베타" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "v1.0 公测版" } }
+      }
+    },
+    "tab.general" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "General" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一般" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일반" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通用" } }
+      }
+    },
+    "tab.bar" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bar & Search" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "バーと検索" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "플로팅 바 및 검색" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "悬浮栏与搜索" } }
+      }
+    },
+    "tab.privacy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Clear" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プライバシー非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 정리" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "一键清屏" } }
+      }
+    },
+    "tab.spacing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Spacing" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコン間隔" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘 간격" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "图标间距" } }
+      }
+    },
+    "tab.advanced" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Advanced & Privacy" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "詳細とプライバシー" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "고급 및 개인정보" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "高级与隐私" } }
+      }
+    },
+    "btn.guide" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "3-Step Guide" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "初回ガイド" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "3단계 가이드" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "3 步引导" } }
+      }
+    },
+    "btn.organize" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Organize Zones" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ゾーン整理" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "구역 정리" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "整理分区" } }
+      }
+    },
+    "btn.done" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "完了" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "완료" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } }
+      }
+    },
+    "general.login.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Launch at Login" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ログイン時に起動" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "로그인 시 자동 실행" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "登录时自动启动" } }
+      }
+    },
+    "general.login.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Native macOS Login Item (SMAppService), under 35 MB idle memory." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "macOS 標準の SMAppService を使用。待機メモリ 35 MB 未満。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "macOS 기본 SMAppService 사용 · 대기 메모리 35 MB 미만." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "采用原生 SMAppService 注册，后台常驻内存低于 35 MB。" } }
+      }
+    },
+    "general.indicator.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Menu Bar Indicator" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバーのインジケータ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대 표시 아이콘" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "菜单栏指示图标" } }
+      }
+    },
+    "general.indicator.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Control icon sitting between Visible and Hidden zones." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常時表示と非表示ゾーンの境界に置くアイコンスタイル。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "상시 표시와 숨김 영역 사이에 놓이는 아이콘 스타일." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "位于常驻区与隐藏区之间的极简控制图标样式。" } }
+      }
+    },
+    "general.hover.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hover to Expand" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カーソルを合わせて展開" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "마우스 오버 시 자동 펼치기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "鼠标悬停自动展开" } }
+      }
+    },
+    "general.hover.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reveal hidden icons after resting on the MenuClear icon (220ms delay)." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "MenuClear アイコン上に 220ms 静止すると自動で展開します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "MenuClear 아이콘 위에 220ms 머무르면 숨긴 아이콘을 펼칩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "光标停留在 MenuClear 图标上 220ms 后自动展开隐藏区。" } }
+      }
+    },
+    "general.scroll.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scroll Wheel over Menu Bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバー上でスクロール展開" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대 스크롤로 전환" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "顶栏滚轮滑动展开" } }
+      }
+    },
+    "general.scroll.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Two-finger scroll on the top bar to toggle hidden items smoothly." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "上部バーで 2 本指スクロールして素早く表示を切り替えます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "상단 막대에서 두 손가락 스크롤로 부드럽게 열고 닫습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在顶部菜单栏双指轻滑即可丝滑切换隐藏图标。" } }
+      }
+    },
+    "general.autocollapse.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto-Collapse Delay" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "自動で折りたたむ時間" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "자동 접힘 대기 시간" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自动收起延迟" } }
+      }
+    },
+    "general.autocollapse.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Collapse automatically after the cursor leaves the bar." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "カーソルが離れてから自動で閉じるまでの待機時間。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "커서가 바에서 벗어난 뒤 자동으로 닫히는 시간입니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "光标移开悬浮栏或菜单栏后的自动收起等待时间。" } }
+      }
+    },
+    "general.autocollapse.manual" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Manual" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "手動" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "수동" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "手动" } }
+      }
+    },
+    "general.updates.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Software Updates" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アップデートを確認" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "소프트웨어 업데이트" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "软件更新" } }
+      }
+    },
+    "general.updates.check" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Check Now" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "今すぐ確認" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "지금 확인" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "立即检查" } }
+      }
+    },
+    "bar.mode.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expansion Mode" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "展開スタイル" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "펼치기 방식" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐藏区展开方式" } }
+      }
+    },
+    "bar.mode.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use Floating Liquid Glass Bar to avoid Notch collisions, or expand inline." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ノッチ付き MacBook には Liquid Glass フローティングバーを推奨します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "노치 MacBook에서는 Liquid Glass 플로팅 바를 권장합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "刘海屏推荐 Liquid Glass 悬浮栏（顶栏零跳动），也支持行内展开。" } }
+      }
+    },
+    "bar.mode.floating" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Floating Bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "フローティング" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "플로팅 바" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "悬浮栏" } }
+      }
+    },
+    "bar.mode.inline" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Inline" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "インライン" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "인라인" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "行内展开" } }
+      }
+    },
+    "bar.anchor.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Floating Bar Position" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "表示位置の基準" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "플로팅 바 위치" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "悬浮栏弹出位置" } }
+      }
+    },
+    "bar.anchor.notch" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Centered under Notch" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ノッチ直下（中央）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "노치 중앙 아래" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "刘海正下方居中" } }
+      }
+    },
+    "bar.anchor.icon" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Under Icon" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコン直下" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘 아래" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "跟随图标" } }
+      }
+    },
+    "bar.tworow.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Multi-Row Overflow" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコンが多い場合は 2 行表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘 많을 때 2줄 자동 배치" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "溢出自动双行排布" } }
+      }
+    },
+    "bar.search.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Search Shortcut" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "クイック検索ショートカット" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "빠른 검색 단축키" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "全局搜索快捷键" } }
+      }
+    },
+    "bar.search.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Supports English, Chinese Pinyin, Japanese Kana/Romaji, and Korean Chosung." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ひらがな・カタカナ・ローマ字・英語・ピンイン・韓国語初声に対応。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "한글 초성(ㅋㅌ), 영문 약어, 중국어 병음, 일본어 가나 검색을 지원합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "内置英文缩写、中文拼音、日语假名/罗马音及韩语初声模糊搜索。" } }
+      }
+    },
+    "bar.catalog.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recognized Menu Bar Items" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "検出されたメニューバー項目" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "인식된 메뉴 막대 항목" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已识别菜单栏图标清单" } }
+      }
+    },
+    "bar.catalog.alias" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Custom alias…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "別名を入力…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "별칭 입력…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入别名…" } }
+      }
+    },
+    "bar.catalog.test" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Test" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "実行" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "실행" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "触发测试" } }
+      }
+    },
+    "bar.catalog.refresh" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refresh" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "再スキャン" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새로 스캔" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "刷新清单" } }
+      }
+    },
+    "privacy.banner" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Clear uses an invisible rightmost spacer to sweep both Visible third-party apps and Hidden icons off-screen in one click — zero flicker and 100% reversible." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面共有や録画前に、右端の透明スペーサーで常時表示アプリと非表示項目を一括退避します。ちらつきゼロで即座に復元。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 공유·녹화 전 오른쪽 끝 투명 스페이서로 상시 표시 앱과 숨김 아이콘을 한 번에 숨깁니다. 깜빡임 없이 100% 복원됩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清屏模式利用最右侧隐形分隔项，一键将常驻区第三方敏感应用与隐藏区全部推离屏幕，仅留系统控制中心、时钟与极淡退出微点——0 闪烁、100% 可逆。" } }
+      }
+    },
+    "privacy.now.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Clear Mode" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プライバシー一時非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "프라이버시 화면 정리" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "立即切换清屏模式" } }
+      }
+    },
+    "privacy.now.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Locks hover/scroll triggers and leaves a subtle exit dot (⌘⇧P)." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ホバー展開をロックし、微小な解除ドットのみ残します（⌘⇧P）。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "호버 펼침을 잠그고 미세한 해제 점만 남깁니다 (⌘⇧P)." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "演示/录屏纯净顶栏，自动锁定悬停与滚轮防误触（⌘⇧P）。" } }
+      }
+    },
+    "privacy.mirror.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto-Clear on Display Mirroring" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面ミラーリング時に自動非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 미러링 시 자동 정리" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "屏幕镜像 / 投屏时自动清屏" } }
+      }
+    },
+    "privacy.mirror.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Detects AirPlay or projector mirroring via CoreGraphics (zero Screen Recording)." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面収録権限なしで AirPlay や外部プロジェクタ接続を検知します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 기록 권한 없이 AirPlay·외부 프로젝터 미러링을 감지합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通过 CoreGraphics 侦测镜像状态，无需任何录屏权限。" } }
+      }
+    },
+    "privacy.apps.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto-Clear for Meeting & Recording Apps" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "会議・録画アプリの起動中に自動非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "회의·화면 녹화 앱 실행 시 자동 정리" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "会议或录屏软件运行时自动清屏" } }
+      }
+    },
+    "spacing.banner" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Writes macOS native NSStatusItemSpacing keys. System icons refresh on demand; running third-party apps apply fully after relaunch or re-login." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "macOS 標準の NSStatusItemSpacing を調整します。起動中のサードパーティアプリは再起動または再ログイン後に完全反映されます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "macOS 기본 NSStatusItemSpacing 설정을 조절합니다. 실행 중인 외부 앱은 재실행 또는 재로그인 후 완전히 적용됩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "读写 macOS 原生 NSStatusItemSpacing 偏好。系统自带图标可即时刷新；已运行的第三方应用将在重启或重新登录后完全生效。" } }
+      }
+    },
+    "spacing.default" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "標準" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기본값" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "系统默认" } }
+      }
+    },
+    "spacing.comfortable" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Comfortable" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "やや狭い" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "여유" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "舒适紧凑" } }
+      }
+    },
+    "spacing.compact" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Compact" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "コンパクト" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "컴팩트" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "紧密（推荐）" } }
+      }
+    },
+    "spacing.ultra" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ultra" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "最小" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최소" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "极致紧凑" } }
+      }
+    },
+    "spacing.refresh" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Refresh System Bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "システムバー再読込" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 막대 새로고침" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "刷新系统栏" } }
+      }
+    },
+    "spacing.restore" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Default" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "システム標準に戻す" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시스템 기본값 복원" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复默认" } }
+      }
+    },
+    "advanced.banner" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Guarantee: Folding works with 0 permissions; Floating Bar & Search need Accessibility only. Screen Recording is strictly off by default." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プライバシー方針：基本折りたたみは権限ゼロ、フローティングバーと検索はアクセシビリティのみ。画面収録は既定で一切要求しません。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "개인정보 원칙: 기본 접기는 권한 0개, 플로팅 바와 검색은 손쉬운 사용만 필요합니다. 화면 기록 권한은 기본으로 요청하지 않습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐私承诺：基础折叠 0 权限可用，悬浮栏与搜索仅需辅助功能权限。默认绝不申请录屏权限。" } }
+      }
+    },
+    "advanced.tier0.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tier 0 · Three-Zone Folding" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Tier 0・3 ゾーン折りたたみ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Tier 0 · 3구역 접기 엔진" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tier 0 · 三区折叠引擎" } }
+      }
+    },
+    "advanced.tier0.badge" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active · 0 Permissions" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "動作中・権限ゼロ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작동 중 · 권한 0개" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已运行 · 0 权限" } }
+      }
+    },
+    "advanced.tier1.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tier 1 · Accessibility (AXUIElement)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Tier 1・アクセシビリティ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Tier 1 · 손쉬운 사용" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tier 1 · 辅助功能（AXUIElement）" } }
+      }
+    },
+    "advanced.tier1.granted" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Granted" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "許可済み" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "허용됨" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已授权" } }
+      }
+    },
+    "advanced.tier1.grant" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Grant Access" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "許可を開く" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "권한 열기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "去授权" } }
+      }
+    },
+    "advanced.tier2.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tier 2 · Screen Recording" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Tier 2・画面収録権限" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Tier 2 · 화면 기록 권한" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Tier 2 · 录屏权限" } }
+      }
+    },
+    "advanced.tier2.never" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Never Requested" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "未要求" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "요청 안 함" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从未申请" } }
+      }
+    },
+    "advanced.tier2.active" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Opt-In Active" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "手動有効" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "직접 활성화됨" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已手动开启" } }
+      }
+    },
+    "advanced.livepixel.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Live Pixel Icons (Experimental)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライブピクセル表示（実験機能）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "실시간 픽셀 아이콘 (실험 기능)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "实时像素图标（实验增强）" } }
+      }
+    },
+    "advanced.livepixel.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Captures single menu-bar frame on demand for dynamic meters like iStat Menus." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "iStat Menus などの動的グラフ表示用に単一フレームのみオンデマンド取得。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "iStat Menus 같은 실시간 그래프를 위해 바를 열 때만 단일 프레임을 캡처합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅在打开悬浮栏瞬间按需抓取单帧，以显示 iStat Menus 等动态监控微图。" } }
+      }
+    },
+    "advanced.license.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "License Mode Preview" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライセンス状態プレビュー" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "라이선스 모드 미리보기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "许可证与门禁预览" } }
+      }
+    },
+    "advanced.reset.order" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset Divider Positions" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "区切り位置を初期化" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "구분선 위치 초기화" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重置分隔符位置" } }
+      }
+    },
+    "consent.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enable Optional Live Pixel Icons?" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ライブピクセル表示（任意）を有効にしますか？" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "실시간 픽셀 아이콘(선택)을 켤까요?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开启可选「实时像素图标」增强？" } }
+      }
+    },
+    "consent.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Only needed for live third-party meters (like iStat Menus) inside the Floating Bar. Uses on-demand single-frame ScreenCaptureKit capture — never records video, never uploads, and can be disabled anytime." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "フローティングバー内で動的グラフを表示する場合のみ必要です。開いた瞬間だけ単一フレームを取得し、常時録画や送信は一切行いません。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "플로팅 바 안에 실시간 그래프를 표시할 때만 필요합니다. 바를 열 때만 단일 프레임을 캡처하며 상시 녹화나 업로드는 절대 하지 않습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅当你希望在悬浮栏内看到第三方动态微图（如 iStat Menus）时才需要。仅在打开悬浮栏瞬间按需截取单帧，绝不后台录制或上传，随时可关闭。" } }
+      }
+    },
+    "consent.cancel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep Zero Screen Recording" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "画面収録なしで続行" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 기록 없이 유지" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "保持零录屏权限" } }
+      }
+    },
+    "consent.confirm" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm & Enable" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "許可して有効化" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "동의 후 켜기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "确认并开启" } }
+      }
+    },
+    "palette.placeholder" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Search menu bar items (EN / Pinyin / Kana / 초성)…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバー項目を検索（かな / ローマ字 / 英語）…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대 항목 검색 (초성 ㅋㅌ / 한글 / 영문)…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "搜索菜单栏图标（支持拼音 / 假名 / 韩语初声）…" } }
+      }
+    },
+    "palette.empty" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No matching menu bar items" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一致する項目がありません" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일치하는 메뉴 막대 항목이 없습니다" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未找到匹配的菜单栏图标" } }
+      }
+    },
+    "palette.footer.axonly" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Accessibility Only · Zero Screen Recording" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクセシビリティのみ・画面収録不要" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "손쉬운 사용만 필요 · 화면 기록 없음" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅需辅助功能 · 零录屏权限" } }
+      }
+    },
+    "floating.empty" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hold ⌘ and drag icons left of MenuClear to hide them here." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌘ を押しながらアイコンを MenuClear の左へドラッグするとここに表示されます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "⌘ 키를 누른 채 아이콘을 MenuClear 왼쪽으로 드래그하면 여기에 표시됩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按住 ⌘ 将菜单栏图标拖到 MenuClear 左侧即可收纳于此。" } }
+      }
+    },
+    "zone.visible" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Visible" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常時表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "상시 표시" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "常驻区" } }
+      }
+    },
+    "zone.hidden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hidden" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "숨김" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐藏区" } }
+      }
+    },
+    "zone.always" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Always Hidden" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常に非表示" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "항상 숨김" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "彻底隐藏" } }
+      }
+    },
+    "onboarding.step1.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clean Menu Bar in 3 Seconds — Zero Permissions" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "3 秒でメニューバーを整理・権限ゼロ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "권한 없이 3초 만에 깔끔한 메뉴 막대" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "3 秒清爽菜单栏 · 零权限开箱即用" } }
+      }
+    },
+    "onboarding.step1.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hold ⌘ and drag any icon to the left of MenuClear's indicator to tuck it away. Works immediately with zero system permissions." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌘ キーを押しながらアイコンを MenuClear 矢印の左側へドラッグするだけ。システム権限なしですぐに使えます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "⌘ 키를 누른 채 아이콘을 MenuClear 화살표 왼쪽으로 드래그하세요. 별도 시스템 권한 없이 바로 숨겨집니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "按住 ⌘ 将不常用的图标拖到 MenuClear 指示器左侧即可收起，不需要授予任何系统隐私权限。" } }
+      }
+    },
+    "onboarding.step2.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock Liquid Glass Floating Bar & Quick Search" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Liquid Glass フローティングバーと検索" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Liquid Glass 플로팅 바와 빠른 검색" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "解锁刘海屏 Liquid Glass 悬浮栏与搜索" } }
+      }
+    },
+    "onboarding.step2.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Grant Accessibility permission to display hidden items cleanly beneath the Notch and launch them with ⌘⇧M. MenuClear NEVER requests Screen Recording." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アクセシビリティを許可すると、ノッチ下のフローティングバーと ⌘⇧M 検索が使えます。画面収録権限は要求しません。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "손쉬운 사용 권한만 허용하면 노치 아래 플로팅 바와 ⌘⇧M 검색이 활성화됩니다. 화면 기록 권한은 절대 묻지 않습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "仅需开启「辅助功能」即可在刘海下方展示隐藏图标并用 ⌘⇧M 极速触发。MenuClear 默认绝不申请录屏权限。" } }
+      }
+    },
+    "onboarding.step3.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You're Ready" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "準備完了です" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "모든 준비가 끝났습니다" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "准备就绪" } }
+      }
+    },
+    "onboarding.step3.body" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Press ⌘⇧M anytime to search menu bar items in EN / 中文 / 日本語 / 한국어, or ⌘⇧P for instant Privacy Clear before meetings." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "⌘⇧M で日本語・英語・中国語・韓国語から瞬時に検索、会議前は ⌘⇧P でワンクリック非表示にできます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "언제든 ⌘⇧M 으로 한글 초성·영문·중국어·일본어 통합 검색을 쓰고, 회의 전 ⌘⇧P 로 원클릭 화면 정리를 해보세요." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "随时按 ⌘⇧M 用中/英/日/韩模糊搜索直达任意菜单栏图标，或在开会录屏前按 ⌘⇧P 一键隐私清屏。" } }
+      }
+    },
+    "onboarding.skip" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip (Tier 0 Only)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "スキップ（権限ゼロ）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "건너뛰기 (기본 접기만)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "先跳过（仅用 0 权限折叠）" } }
+      }
+    },
+    "onboarding.next" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "次へ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "계속" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续" } }
+      }
+    },
+    "onboarding.finish" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start Using MenuClear" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "MenuClear を使い始める" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "MenuClear 시작하기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始使用 MenuClear" } }
+      }
+    },
+    "menu.search" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quick Search (⌘⇧M)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "クイック検索 (⌘⇧M)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "빠른 검색 (⌘⇧M)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "快捷键搜索 (⌘⇧M)" } }
+      }
+    },
+    "menu.privacy" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Clear (⌘⇧P)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "プライバシー非表示 (⌘⇧P)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 정리 (⌘⇧P)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "一键隐私清屏 (⌘⇧P)" } }
+      }
+    },
+    "menu.settings" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "設定…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置…" } }
+      }
+    },
+    "menu.quit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quit MenuClear" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "MenuClear を終了" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "MenuClear 종료" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "退出 MenuClear" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
