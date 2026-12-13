@@ -1,0 +1,256 @@
+import AppKit
+import MenuClearCore
+
+@MainActor
+final class StatusBarSpacerEngine: NSObject {
+    private var alwaysHiddenSpacer: NSStatusItem?
+    private var hiddenSpacer: NSStatusItem?
+    private var mainToggleItem: NSStatusItem?
+    private var privacySpacer: NSStatusItem?
+    private var privacyExitDot: NSStatusItem?
+
+    private var indicatorStyle: IndicatorStyle = .chevron
+    private var currentState: BarExpansionState = .collapsed
+
+    var onMainLeftClick: (() -> Void)?
+    var onMainOptionClick: (() -> Void)?
+    var onMainRightClick: ((NSView) -> Void)?
+    var onPrivacyExitClick: (() -> Void)?
+
+    private enum Autosave {
+        static let privacyExit = "com.menuclear.item.privacyExit"
+        static let privacySpacer = "com.menuclear.item.privacySpacer"
+        static let mainToggle = "com.menuclear.item.mainToggle"
+        static let hiddenSpacer = "com.menuclear.item.hiddenSpacer"
+        static let alwaysHiddenSpacer = "com.menuclear.item.alwaysHiddenSpacer"
+    }
+
+    func installIfNeeded() {
+        guard mainToggleItem == nil else { return }
+        let bar = NSStatusBar.system
+
+        // Creation order establishes default right-to-left placement in macOS menu bar:
+        // [alwaysHiddenSpacer] [hiddenSpacer] [mainToggle] ... [privacySpacer] [privacyExitDot] [ControlCenter]
+        let pExit = bar.statusItem(withLength: 1)
+        pExit.autosaveName = Autosave.privacyExit
+        configurePrivacyExitButton(pExit, active: false)
+        privacyExitDot = pExit
+
+        let pSpacer = bar.statusItem(withLength: 1)
+        pSpacer.autosaveName = Autosave.privacySpacer
+        configurePassiveSpacer(pSpacer, title: "")
+        privacySpacer = pSpacer
+
+        let main = bar.statusItem(withLength: 24)
+        main.autosaveName = Autosave.mainToggle
+        configureMainToggleButton(main)
+        mainToggleItem = main
+
+        let hSpacer = bar.statusItem(withLength: 18)
+        hSpacer.autosaveName = Autosave.hiddenSpacer
+        configurePassiveSpacer(hSpacer, title: "")
+        hiddenSpacer = hSpacer
+
+        let ahSpacer = bar.statusItem(withLength: 18)
+        ahSpacer.autosaveName = Autosave.alwaysHiddenSpacer
+        configurePassiveSpacer(ahSpacer, title: "")
+        alwaysHiddenSpacer = ahSpacer
+    }
+
+    func setIndicatorStyle(_ style: IndicatorStyle) {
+        indicatorStyle = style
+        updateMainToggleVisual()
+    }
+
+    /// Applies Tahoe-safe spacer lengths without toggling `isVisible = false` (verified in Day-1 Spike S1).
+    func apply(_ layout: SpacerLayout, state: BarExpansionState) {
+        installIfNeeded()
+        currentState = state
+
+        // Keep every status item isVisible = true so macOS 26 WindowServer commits width reflow reliably.
+        alwaysHiddenSpacer?.length = max(layout.alwaysHiddenWidth, 1)
+        hiddenSpacer?.length = max(layout.hiddenWidth, 1)
+        privacySpacer?.length = max(layout.privacyWidth, 1)
+        privacyExitDot?.length = max(layout.privacyExitDotWidth, 1)
+        mainToggleItem?.length = state == .privacyCleared ? 1 : 24
+
+        switch state {
+        case .reordering:
+            configurePassiveSpacer(hiddenSpacer, title: "│")
+            configurePassiveSpacer(alwaysHiddenSpacer, title: "││")
+        case .expandedInline:
+            configurePassiveSpacer(hiddenSpacer, title: "·")
+            configurePassiveSpacer(alwaysHiddenSpacer, title: "")
+        default:
+            configurePassiveSpacer(hiddenSpacer, title: "")
+            configurePassiveSpacer(alwaysHiddenSpacer, title: "")
+        }
+
+        configurePrivacyExitButton(privacyExitDot, active: state == .privacyCleared)
+        updateMainToggleVisual()
+    }
+
+    /// Temporarily reveals a hidden zone so ClickProxyOrchestrator can surface an off-screen item.
+    func applyEphemeralReveal(includeAlwaysHidden: Bool) {
+        hiddenSpacer?.length = 12
+        if includeAlwaysHidden {
+            alwaysHiddenSpacer?.length = 12
+        }
+    }
+
+    func resetOrderToDefaults() {
+        let keys = [
+            Autosave.privacyExit,
+            Autosave.privacySpacer,
+            Autosave.mainToggle,
+            Autosave.hiddenSpacer,
+            Autosave.alwaysHiddenSpacer
+        ]
+        for key in keys {
+            UserDefaults.standard.removeObject(forKey: "NSStatusItem Preferred Position \(key)")
+        }
+        resetAllForTermination()
+        installIfNeeded()
+    }
+
+    func resetAllForTermination() {
+        let items = [alwaysHiddenSpacer, hiddenSpacer, mainToggleItem, privacySpacer, privacyExitDot]
+        for item in items {
+            item?.length = 1
+        }
+        for item in items {
+            if let item {
+                NSStatusBar.system.removeStatusItem(item)
+            }
+        }
+        alwaysHiddenSpacer = nil
+        hiddenSpacer = nil
+        mainToggleItem = nil
+        privacySpacer = nil
+        privacyExitDot = nil
+    }
+
+    func anchorScreenAndX() -> (NSScreen, CGFloat)? {
+        let mouseLocation = NSEvent.mouseLocation
+        let mouseScreen = NSScreen.screens.first(where: { $0.frame.contains(mouseLocation) })
+            ?? NSScreen.main
+            ?? NSScreen.screens.first
+        guard let screen = mouseScreen else { return nil }
+
+        if let mainFrame = mainToggleItem?.button?.window?.frame, screen.frame.contains(CGPoint(x: mainFrame.midX, y: mainFrame.midY)) {
+            return (screen, mainFrame.midX)
+        }
+        return (screen, screen.frame.midX)
+    }
+
+    func mainToggleFrame() -> CGRect? {
+        mainToggleItem?.button?.window?.frame
+    }
+
+    func currentSpacerXPositions() -> SpacerXPositions? {
+        guard
+            let ahX = alwaysHiddenSpacer?.button?.window?.frame.origin.x,
+            let hX = hiddenSpacer?.button?.window?.frame.origin.x,
+            let mX = mainToggleItem?.button?.window?.frame.origin.x,
+            let pX = privacySpacer?.button?.window?.frame.origin.x,
+            let peX = privacyExitDot?.button?.window?.frame.origin.x
+        else { return nil }
+
+        return SpacerXPositions(
+            alwaysHiddenX: ahX,
+            hiddenX: hX,
+            mainToggleX: mX,
+            privacySpacerX: pX,
+            privacyExitX: peX
+        )
+    }
+
+    // MARK: - Button Configuration & Actions
+
+    private func configureMainToggleButton(_ item: NSStatusItem) {
+        guard let button = item.button else { return }
+        button.target = self
+        button.action = #selector(handleMainToggleClick(_:))
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        button.toolTip = "MenuClear"
+        updateMainToggleVisual()
+    }
+
+    private func updateMainToggleVisual() {
+        guard let button = mainToggleItem?.button else { return }
+        if currentState == .privacyCleared {
+            button.image = nil
+            button.title = ""
+            return
+        }
+
+        let symbolName: String
+        switch indicatorStyle {
+        case .chevron:
+            symbolName = (currentState == .expandedInline || currentState == .expandedFloating)
+                ? "chevron.right"
+                : "chevron.left"
+        case .dots:
+            symbolName = "ellipsis"
+        case .capsule:
+            symbolName = currentState == .reordering ? "slider.horizontal.3" : "minus"
+        }
+
+        let config = NSImage.SymbolConfiguration(pointSize: 12.5, weight: .semibold)
+        let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: "MenuClear")?
+            .withSymbolConfiguration(config)
+        image?.isTemplate = true
+        button.image = image
+        button.title = ""
+        button.alphaValue = currentState == .reordering ? 1.0 : 0.92
+    }
+
+    private func configurePassiveSpacer(_ item: NSStatusItem?, title: String) {
+        guard let button = item?.button else { return }
+        button.image = nil
+        button.title = title
+        button.isEnabled = false
+        button.appearsDisabled = false
+        button.alphaValue = title.isEmpty ? 0.0 : 0.55
+    }
+
+    private func configurePrivacyExitButton(_ item: NSStatusItem?, active: Bool) {
+        guard let button = item?.button else { return }
+        button.target = self
+        button.action = #selector(handlePrivacyExitClick(_:))
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        if active {
+            let config = NSImage.SymbolConfiguration(pointSize: 7, weight: .regular)
+            let dot = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: "Exit Privacy Clear")?
+                .withSymbolConfiguration(config)
+            dot?.isTemplate = true
+            button.image = dot
+            button.title = ""
+            button.alphaValue = 0.22
+            button.isEnabled = true
+        } else {
+            button.image = nil
+            button.title = ""
+            button.alphaValue = 0.0
+            button.isEnabled = false
+        }
+    }
+
+    @objc private func handleMainToggleClick(_ sender: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent else {
+            onMainLeftClick?()
+            return
+        }
+        if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
+            onMainRightClick?(sender)
+        } else if event.modifierFlags.contains(.option) {
+            onMainOptionClick?()
+        } else {
+            onMainLeftClick?()
+        }
+    }
+
+    @objc private func handlePrivacyExitClick(_ sender: NSStatusBarButton) {
+        onPrivacyExitClick?()
+    }
+}
