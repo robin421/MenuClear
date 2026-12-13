@@ -1,0 +1,15 @@
+# Xcode & SwiftPM
+*.xcodeproj/
+*.xcworkspace/
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+
+# macOS & exFAT AppleDouble metadata
+.DS_Store
+._*
+
+# Agent execution scratch
+.superpowers/
