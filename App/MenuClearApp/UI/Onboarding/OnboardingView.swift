@@ -115,7 +115,7 @@ struct OnboardingView: View {
                     .tint(BrandTheme.glacialAccent)
                 } else if step == 1 {
                     Button(String(localized: "advanced.tier1.grant")) {
-                        coordinator.catalogEngine.requestPermissionPrompt()
+                        coordinator.requestAccessibilityAccess()
                         step = 2
                     }
                     .buttonStyle(.borderedProminent)

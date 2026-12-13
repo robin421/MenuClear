@@ -28,6 +28,27 @@ final class AccessibilityCatalogEngine {
         }
     }
 
+    /// Uses Apple's documented `/usr/bin/tccutil` strictly on this app's own bundle ID
+    /// to clear stale pre-signing CDHash records that System Settings toggle Off/On cannot replace.
+    func resetOwnStalePermissionRecord() async -> Bool {
+        guard let bundleID = Bundle.main.bundleIdentifier, !bundleID.isEmpty else { return false }
+        return await Task.detached(priority: .userInitiated) {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+            process.arguments = ["reset", "Accessibility", bundleID]
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = pipe
+            do {
+                try process.run()
+                process.waitUntilExit()
+                return process.terminationStatus == 0
+            } catch {
+                return false
+            }
+        }.value
+    }
+
     func seedZoneCache(_ cache: [String: MenuBarZone]) {
         zoneSnapshotCache = cache
     }

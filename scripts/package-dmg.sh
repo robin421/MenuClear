@@ -19,16 +19,24 @@ VERSION="${MENUCLEAR_VERSION:-1.0.0-beta.1}"
 "$SRC_ROOT/scripts/build-macos.sh" build-app Release
 
 APP_SRC="$DERIVED/Build/Products/Release/MenuClear.app"
-DMG_STAGE="$DIST_DIR/dmg-root-${VERSION}"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+DMG_STAGE="$DIST_DIR/dmg-root-${VERSION}-${STAMP}"
 DMG_OUT="$DIST_DIR/MenuClear-${VERSION}.dmg"
 
 mkdir -p "$DMG_STAGE"
 ditto "$APP_SRC" "$DMG_STAGE/MenuClear.app"
 ln -sfn /Applications "$DMG_STAGE/Applications"
 
-if [[ -n "${CODESIGN_IDENTITY:-${DEVELOPER_ID_APPLICATION:-}}" ]]; then
-  SIGN_ID="${CODESIGN_IDENTITY:-$DEVELOPER_ID_APPLICATION}"
-  echo "Signing MenuClear.app with identity: $SIGN_ID"
+SIGN_ID="${CODESIGN_IDENTITY:-${DEVELOPER_ID_APPLICATION:-}}"
+if [[ -z "$SIGN_ID" ]]; then
+  SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Developer ID Application:/{print $2; exit}')"
+fi
+if [[ -z "$SIGN_ID" ]]; then
+  SIGN_ID="$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Apple Development:/{print $2; exit}')"
+fi
+
+if [[ -n "$SIGN_ID" ]]; then
+  echo "Signing MenuClear.app with stable certificate: $SIGN_ID"
   TIMESTAMP_FLAG="--timestamp=none"
   if [[ "$SIGN_ID" == *"Developer ID"* ]]; then
     TIMESTAMP_FLAG="--timestamp"
@@ -37,6 +45,16 @@ if [[ -n "${CODESIGN_IDENTITY:-${DEVELOPER_ID_APPLICATION:-}}" ]]; then
     --entitlements "$SRC_ROOT/App/MenuClearApp/Resources/MenuClear.entitlements" \
     --sign "$SIGN_ID" \
     "$DMG_STAGE/MenuClear.app"
+
+  codesign --verify --deep --strict --verbose=2 "$DMG_STAGE/MenuClear.app"
+  DR_OUT="$(codesign -dr - "$DMG_STAGE/MenuClear.app" 2>&1)"
+  echo "$DR_OUT"
+  if [[ "$DR_OUT" != *"anchor apple generic"* ]]; then
+    echo "ERROR: Designated requirement is not certificate-pinned (TCC would break on rebuilds)!" >&2
+    exit 1
+  fi
+else
+  echo "WARNING: No Apple Development or Developer ID certificate found; packaging ad-hoc build." >&2
 fi
 
 hdiutil create \
@@ -52,4 +70,5 @@ if [[ -n "${NOTARYTOOL_PROFILE:-}" ]]; then
 fi
 
 shasum -a 256 "$DMG_OUT"
+echo "SIGNED_APP=$DMG_STAGE/MenuClear.app"
 echo "DMG_READY=$DMG_OUT"

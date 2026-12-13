@@ -25,8 +25,7 @@ struct FloatingBarView: View {
                         .font(.system(size: 12, weight: .medium))
                         .fixedSize(horizontal: true, vertical: false)
                     Button(String(localized: "advanced.tier1.grant")) {
-                        coordinator.catalogEngine.requestPermissionPrompt()
-                        coordinator.catalogEngine.openAccessibilitySettings()
+                        coordinator.requestAccessibilityAccess()
                         coordinator.collapseBar()
                     }
                     .buttonStyle(.borderedProminent)

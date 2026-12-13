@@ -65,13 +65,21 @@ struct LayoutEditorView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer()
-                        Button(String(localized: "advanced.tier1.grant")) {
-                            coordinator.catalogEngine.requestPermissionPrompt()
-                            coordinator.catalogEngine.openAccessibilitySettings()
+                        HStack(spacing: 8) {
+                            Button(String(localized: "advanced.tier1.reset")) {
+                                coordinator.resetStaleAccessibilityAndReauthorize()
+                            }
+                            .buttonStyle(.bordered)
+                            .tint(.primary)
+                            .controlSize(.small)
+
+                            Button(String(localized: "advanced.tier1.grant")) {
+                                coordinator.requestAccessibilityAccess()
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(BrandTheme.glacialAccent)
+                            .controlSize(.small)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .tint(BrandTheme.glacialAccent)
-                        .controlSize(.small)
                     }
                     .padding(16)
                 }

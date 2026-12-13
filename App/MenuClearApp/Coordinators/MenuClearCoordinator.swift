@@ -22,6 +22,8 @@ final class MenuClearCoordinator {
     private var stateMachine: StatusBarStateMachine
     private var lastHoverExpandDate: Date = .distantPast
     private let hoverClickGuardSeconds: TimeInterval = 0.70
+    private var permissionWatcherTask: Task<Void, Never>?
+    private var accessibilityDistributedObserver: NSObjectProtocol?
     private let configStore: AppConfigStore
     let spacerEngine: StatusBarSpacerEngine
     let triggerMonitor: TriggerMonitor
@@ -162,13 +164,31 @@ final class MenuClearCoordinator {
             }
         }
 
+        accessibilityDistributedObserver = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.accessibility.api"),
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .milliseconds(180))
+                self?.handlePermissionStateCheck()
+            }
+        }
+
         refreshCatalog()
+        ensurePermissionWatcherIfNeeded()
         if !config.hasCompletedOnboarding {
             onOpenOnboarding?()
         }
     }
 
     func shutdownForTermination() {
+        permissionWatcherTask?.cancel()
+        permissionWatcherTask = nil
+        if let obs = accessibilityDistributedObserver {
+            DistributedNotificationCenter.default().removeObserver(obs)
+            accessibilityDistributedObserver = nil
+        }
         triggerMonitor.stop()
         catalogEngine.stopObservingWorkspace()
         privacyAutoDetector.stop()
@@ -179,7 +199,71 @@ final class MenuClearCoordinator {
     }
 
     func refreshPermissionFlags() {
-        hasAccessibilityPermission = catalogEngine.isTrusted
+        let wasTrusted = hasAccessibilityPermission
+        let nowTrusted = catalogEngine.isTrusted
+        hasAccessibilityPermission = nowTrusted
+        if nowTrusted {
+            permissionWatcherTask?.cancel()
+            permissionWatcherTask = nil
+        } else {
+            ensurePermissionWatcherIfNeeded()
+        }
+        if !wasTrusted && nowTrusted && expansionState == .expandedFloating {
+            onShowFloatingBar?()
+        }
+    }
+
+    func requestAccessibilityAccess() {
+        catalogEngine.requestPermissionPrompt()
+        catalogEngine.openAccessibilitySettings()
+        ensurePermissionWatcherIfNeeded()
+    }
+
+    func resetStaleAccessibilityAndReauthorize() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            _ = await self.catalogEngine.resetOwnStalePermissionRecord()
+            try? await Task.sleep(for: .milliseconds(250))
+            self.refreshPermissionFlags()
+            self.requestAccessibilityAccess()
+        }
+    }
+
+    private func handlePermissionStateCheck() {
+        let wasTrusted = hasAccessibilityPermission
+        let nowTrusted = catalogEngine.isTrusted
+        guard wasTrusted != nowTrusted else { return }
+        hasAccessibilityPermission = nowTrusted
+        if nowTrusted {
+            permissionWatcherTask?.cancel()
+            permissionWatcherTask = nil
+            refreshCatalog()
+            if expansionState == .expandedFloating {
+                onShowFloatingBar?()
+            }
+        } else {
+            discoveredItems = []
+            ensurePermissionWatcherIfNeeded()
+        }
+    }
+
+    private func ensurePermissionWatcherIfNeeded() {
+        guard !hasAccessibilityPermission, permissionWatcherTask == nil else { return }
+        permissionWatcherTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self else { break }
+                if self.catalogEngine.isTrusted {
+                    self.hasAccessibilityPermission = true
+                    self.permissionWatcherTask = nil
+                    self.refreshCatalog()
+                    if self.expansionState == .expandedFloating {
+                        self.onShowFloatingBar?()
+                    }
+                    break
+                }
+            }
+        }
     }
 
     func refreshCatalog() {

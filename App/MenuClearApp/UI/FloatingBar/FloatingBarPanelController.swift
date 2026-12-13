@@ -64,8 +64,14 @@ final class FloatingBarPanelController {
         }
 
         guard let panel else { return }
+        let alreadyVisible = panel.isVisible
         panel.contentView = hosting
         panel.setFrame(targetFrame, display: true)
+        if alreadyVisible {
+            panel.alphaValue = 1
+            panel.orderFrontRegardless()
+            return
+        }
         panel.alphaValue = 0
         panel.orderFrontRegardless()
 
