@@ -314,6 +314,25 @@ private struct BarAndSearchTabView: View {
             Divider()
 
             settingRow(
+                title: String(localized: "bar.placement.title"),
+                desc: String(localized: "bar.placement.desc")
+            ) {
+                Picker("", selection: Binding(
+                    get: { coordinator.config.dividerPlacement },
+                    set: { coordinator.setDividerPlacement($0) }
+                )) {
+                    Text(String(localized: "bar.placement.minimal")).tag(DividerPlacementPreset.minimal)
+                    Text(String(localized: "bar.placement.balanced")).tag(DividerPlacementPreset.balanced)
+                    Text(String(localized: "bar.placement.spacious")).tag(DividerPlacementPreset.spacious)
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 244)
+            }
+
+            Divider()
+
+            settingRow(
                 title: String(localized: "bar.anchor.title"),
                 desc: nil
             ) {

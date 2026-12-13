@@ -225,6 +225,46 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "行内展开" } }
       }
     },
+    "bar.placement.title" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Visible Zone Width" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常時表示ゾーンの幅" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "상시 표시 영역 너비" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "顶栏保留区宽度" } }
+      }
+    },
+    "bar.placement.desc" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Moves the MenuClear divider automatically — no manual ⌘+Drag needed." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "手動で ⌘+ドラッグせずに区切り位置を自動配置します。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "수동 ⌘+드래그 없이 MenuClear 구분선 위치를 즉시 이동합니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "一键移动 MenuClear 分隔符位置，无需手动 ⌘+拖拽跨刘海。" } }
+      }
+    },
+    "bar.placement.minimal" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Minimal" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "最小" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최소" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "极简 (2~3项)" } }
+      }
+    },
+    "bar.placement.balanced" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Balanced" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "標準" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "균형" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "均衡 (4~5项)" } }
+      }
+    },
+    "bar.placement.spacious" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Spacious" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "広め" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "넓게" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "宽松 (7~8项)" } }
+      }
+    },
     "bar.anchor.title" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Floating Bar Position" } },

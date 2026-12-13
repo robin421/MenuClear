@@ -25,12 +25,13 @@ final class StatusBarSpacerEngine: NSObject {
         static let alwaysHiddenSpacer = "com.menuclear.item.alwaysHiddenSpacer"
     }
 
-    func installIfNeeded() {
+    func installIfNeeded(placement: DividerPlacementPreset = .balanced) {
         guard mainToggleItem == nil else { return }
+        seedPreferredPositionsIfMissing(placement: placement, force: false)
         let bar = NSStatusBar.system
 
-        // Creation order establishes default right-to-left placement in macOS menu bar:
-        // [alwaysHiddenSpacer] [hiddenSpacer] [mainToggle] ... [privacySpacer] [privacyExitDot] [ControlCenter]
+        // Creation order + seeded Preferred Positions place:
+        // [alwaysHiddenSpacer] [hiddenSpacer] [mainToggle (visible right of Notch!)] [Visible apps] [privacySpacer] [privacyExitDot] [ControlCenter/Clock]
         let pExit = bar.statusItem(withLength: 1)
         pExit.autosaveName = Autosave.privacyExit
         configurePrivacyExitButton(pExit, active: false)
@@ -55,6 +56,50 @@ final class StatusBarSpacerEngine: NSObject {
         ahSpacer.autosaveName = Autosave.alwaysHiddenSpacer
         configurePassiveSpacer(ahSpacer, title: "")
         alwaysHiddenSpacer = ahSpacer
+    }
+
+    private func seedPreferredPositionsIfMissing(placement: DividerPlacementPreset, force: Bool) {
+        let d = UserDefaults.standard
+        let mainKey = "NSStatusItem Preferred Position \(Autosave.mainToggle)"
+        let hiddenKey = "NSStatusItem Preferred Position \(Autosave.hiddenSpacer)"
+        let alwaysKey = "NSStatusItem Preferred Position \(Autosave.alwaysHiddenSpacer)"
+
+        // Migrate earlier layout where alwaysHiddenSpacer sat right next to hiddenSpacer (trapping all apps in Always-Hidden)
+        let savedHidden = d.double(forKey: hiddenKey)
+        let savedAlways = d.double(forKey: alwaysKey)
+        let needsAlwaysMigration = !force && d.object(forKey: mainKey) != nil && abs(savedAlways - savedHidden) < 10
+
+        if !force && d.object(forKey: mainKey) != nil && !needsAlwaysMigration {
+            return
+        }
+        let offsets = placement.preferredRightOffsets
+        if needsAlwaysMigration {
+            d.set(offsets.alwaysHiddenSpacer, forKey: alwaysKey)
+            d.synchronize()
+            return
+        }
+        d.set(offsets.privacyExit, forKey: "NSStatusItem Preferred Position \(Autosave.privacyExit)")
+        d.set(offsets.privacySpacer, forKey: "NSStatusItem Preferred Position \(Autosave.privacySpacer)")
+        d.set(offsets.mainToggle, forKey: mainKey)
+        d.set(offsets.hiddenSpacer, forKey: hiddenKey)
+        d.set(offsets.alwaysHiddenSpacer, forKey: alwaysKey)
+        d.synchronize()
+    }
+
+    /// Detects if macOS placed MenuClear's toggle behind or left of a MacBook Notch (invisible to the user).
+    func isMainToggleTrappedBehindNotch() -> Bool {
+        guard let mainFrame = mainToggleItem?.button?.window?.frame,
+              let screen = NSScreen.screens.first(where: { $0.frame.contains(CGPoint(x: mainFrame.midX, y: mainFrame.midY)) }) ?? NSScreen.main,
+              let auxRight = screen.auxiliaryTopRightArea else {
+            return false
+        }
+        return mainFrame.origin.x < auxRight.minX
+    }
+
+    func applyDividerPlacement(_ placement: DividerPlacementPreset) {
+        resetAllForTermination()
+        seedPreferredPositionsIfMissing(placement: placement, force: true)
+        installIfNeeded(placement: placement)
     }
 
     func setIndicatorStyle(_ style: IndicatorStyle) {
@@ -98,19 +143,8 @@ final class StatusBarSpacerEngine: NSObject {
         }
     }
 
-    func resetOrderToDefaults() {
-        let keys = [
-            Autosave.privacyExit,
-            Autosave.privacySpacer,
-            Autosave.mainToggle,
-            Autosave.hiddenSpacer,
-            Autosave.alwaysHiddenSpacer
-        ]
-        for key in keys {
-            UserDefaults.standard.removeObject(forKey: "NSStatusItem Preferred Position \(key)")
-        }
-        resetAllForTermination()
-        installIfNeeded()
+    func resetOrderToDefaults(placement: DividerPlacementPreset = .balanced) {
+        applyDividerPlacement(placement)
     }
 
     func resetAllForTermination() {

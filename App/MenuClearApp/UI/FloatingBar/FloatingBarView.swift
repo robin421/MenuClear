@@ -170,6 +170,9 @@ private final class RightClickContainerView<Content: View>: NSView {
 
     override var intrinsicContentSize: NSSize { hosting.intrinsicContentSize }
 
+    /// Crucial for non-activating NSPanel: ensures single-click triggers immediately without needing focus first.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     override func mouseUp(with event: NSEvent) {
         if event.modifierFlags.contains(.control) {
             onRightClick?()

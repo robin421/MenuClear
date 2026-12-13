@@ -138,4 +138,19 @@ struct StatusBarStateMachineTests {
         #expect(terminated.layout.privacyWidth == 0)
         #expect(terminated.layout.privacyExitDotWidth == 0)
     }
+
+    @Test func testPreferredPositionsPlaceMainToggleRightOfNotchAndPrivacyNearControlCenter() {
+        let pos = DividerPlacementPreset.balanced.preferredRightOffsets
+        // Right-edge offsets: smaller = further right (closer to Control Center/Clock)
+        #expect(pos.privacyExit < pos.privacySpacer)
+        #expect(pos.privacySpacer < pos.mainToggle)
+        #expect(pos.mainToggle < pos.hiddenSpacer)
+        #expect(pos.hiddenSpacer < pos.alwaysHiddenSpacer)
+        // Balanced preset keeps mainToggle comfortably right of 14" MacBook Notch (auxR width = 664pt)
+        #expect(pos.mainToggle >= 240 && pos.mainToggle <= 420)
+        // hiddenSpacer must sit directly adjacent to mainToggle with no stranded gap
+        #expect(pos.hiddenSpacer - pos.mainToggle <= 2)
+        // alwaysHiddenSpacer must start far left of existing apps so none get trapped in Always-Hidden on launch
+        #expect(pos.alwaysHiddenSpacer >= 2000)
+    }
 }

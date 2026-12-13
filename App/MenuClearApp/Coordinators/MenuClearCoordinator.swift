@@ -19,6 +19,8 @@ final class MenuClearCoordinator {
 
     // Engines & Services
     private var stateMachine: StatusBarStateMachine
+    private var lastHoverExpandDate: Date = .distantPast
+    private let hoverClickGuardSeconds: TimeInterval = 0.70
     private let configStore: AppConfigStore
     let spacerEngine: StatusBarSpacerEngine
     let triggerMonitor: TriggerMonitor
@@ -92,7 +94,7 @@ final class MenuClearCoordinator {
         }
         catalogEngine.startObservingWorkspace()
 
-        spacerEngine.installIfNeeded()
+        spacerEngine.installIfNeeded(placement: config.dividerPlacement)
         spacerEngine.setIndicatorStyle(config.indicatorStyle)
         spacerEngine.onMainLeftClick = { [weak self] in self?.toggleBar() }
         spacerEngine.onMainOptionClick = { [weak self] in self?.toggleReordering() }
@@ -185,6 +187,13 @@ final class MenuClearCoordinator {
 
     func toggleBar() {
         refreshPermissionFlags()
+        // Prevent hover-then-click self-cancellation: if hover just opened the bar < 700ms ago,
+        // keep it open instead of immediately toggling it shut when the user clicks `<`.
+        if (expansionState == .expandedFloating || expansionState == .expandedInline),
+           Date().timeIntervalSince(lastHoverExpandDate) < hoverClickGuardSeconds {
+            triggerMonitor.scheduleAutoCollapseIfNeeded()
+            return
+        }
         let result = stateMachine.transition(.toggleRequested(
             preferFloating: config.expandMode == .floating,
             isFloatingUnlocked: featureGate.isUnlocked(.floatingBar),
@@ -200,7 +209,21 @@ final class MenuClearCoordinator {
             isFloatingUnlocked: featureGate.isUnlocked(.floatingBar),
             hasAccessibility: hasAccessibilityPermission
         ))
+        if result.state == .expandedFloating || result.state == .expandedInline {
+            lastHoverExpandDate = Date()
+        }
         applyTransitionResult(result)
+    }
+
+    func setDividerPlacement(_ placement: DividerPlacementPreset) {
+        config.dividerPlacement = placement
+        saveConfig()
+        spacerEngine.applyDividerPlacement(placement)
+        applyCurrentState()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            self?.refreshCatalog()
+        }
     }
 
     func collapseBar() {
@@ -312,8 +335,12 @@ final class MenuClearCoordinator {
     }
 
     func resetSpacerOrder() {
-        spacerEngine.resetOrderToDefaults()
+        spacerEngine.resetOrderToDefaults(placement: config.dividerPlacement)
         applyCurrentState()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            self?.refreshCatalog()
+        }
     }
 
     func checkForUpdates() async {
@@ -375,12 +402,21 @@ final class MenuClearCoordinator {
     private func validateOrderAfterLaunch() {
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(350))
-            guard let self, let positions = self.spacerEngine.currentSpacerXPositions() else { return }
-            if case let .inverted(reason) = StatusBarStateMachine.validateSpacerOrder(positions) {
-                self.spacerEngine.resetOrderToDefaults()
+            guard let self else { return }
+            if self.spacerEngine.isMainToggleTrappedBehindNotch() {
+                self.spacerEngine.applyDividerPlacement(self.config.dividerPlacement)
+                self.applyCurrentState()
+                try? await Task.sleep(for: .milliseconds(250))
+                self.refreshCatalog()
+                return
+            }
+            if let positions = self.spacerEngine.currentSpacerXPositions(),
+               case let .inverted(reason) = StatusBarStateMachine.validateSpacerOrder(positions) {
+                self.spacerEngine.resetOrderToDefaults(placement: self.config.dividerPlacement)
                 self.applyCurrentState()
                 self.statusBannerMessage = "Menu bar spacer order was auto-recovered (\(reason))."
             }
+            self.refreshCatalog()
         }
     }
 

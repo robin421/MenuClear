@@ -74,6 +74,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if args.contains("--open-settings") {
             settings.show()
         }
+        if args.contains("--open-floating") {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                self.coordinator.toggleBar()
+            }
+        }
         if args.contains("--open-palette") {
             palette.open()
         }

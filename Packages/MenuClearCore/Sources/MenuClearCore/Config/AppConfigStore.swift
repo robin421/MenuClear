@@ -12,6 +12,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var autoCollapseSeconds: Int // 0 = manual
     public var expandMode: ExpandModePreference
     public var floatingAlignment: FloatingBarAlignment
+    public var dividerPlacement: DividerPlacementPreset
     public var twoRowOverflowEnabled: Bool
     public var spacingPreset: SpacingPreset
     public var autoPrivacyOnMirror: Bool
@@ -33,6 +34,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         autoCollapseSeconds: Int = 5,
         expandMode: ExpandModePreference = .floating,
         floatingAlignment: FloatingBarAlignment = .centeredUnderNotch,
+        dividerPlacement: DividerPlacementPreset = .balanced,
         twoRowOverflowEnabled: Bool = true,
         spacingPreset: SpacingPreset = .systemDefault,
         autoPrivacyOnMirror: Bool = false,
@@ -53,6 +55,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         self.autoCollapseSeconds = autoCollapseSeconds
         self.expandMode = expandMode
         self.floatingAlignment = floatingAlignment
+        self.dividerPlacement = dividerPlacement
         self.twoRowOverflowEnabled = twoRowOverflowEnabled
         self.spacingPreset = spacingPreset
         self.autoPrivacyOnMirror = autoPrivacyOnMirror
@@ -77,6 +80,31 @@ public struct AppConfig: Codable, Equatable, Sendable {
     ]
 
     public static let `default` = AppConfig()
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = AppConfig.default
+        self.schemaVersion = try c.decodeIfPresent(Int.self, forKey: .schemaVersion) ?? d.schemaVersion
+        self.launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? d.launchAtLogin
+        self.indicatorStyle = try c.decodeIfPresent(IndicatorStyle.self, forKey: .indicatorStyle) ?? d.indicatorStyle
+        self.hoverExpandEnabled = try c.decodeIfPresent(Bool.self, forKey: .hoverExpandEnabled) ?? d.hoverExpandEnabled
+        self.hoverDelayMilliseconds = try c.decodeIfPresent(Int.self, forKey: .hoverDelayMilliseconds) ?? d.hoverDelayMilliseconds
+        self.scrollExpandEnabled = try c.decodeIfPresent(Bool.self, forKey: .scrollExpandEnabled) ?? d.scrollExpandEnabled
+        self.autoCollapseSeconds = try c.decodeIfPresent(Int.self, forKey: .autoCollapseSeconds) ?? d.autoCollapseSeconds
+        self.expandMode = try c.decodeIfPresent(ExpandModePreference.self, forKey: .expandMode) ?? d.expandMode
+        self.floatingAlignment = try c.decodeIfPresent(FloatingBarAlignment.self, forKey: .floatingAlignment) ?? d.floatingAlignment
+        self.dividerPlacement = try c.decodeIfPresent(DividerPlacementPreset.self, forKey: .dividerPlacement) ?? d.dividerPlacement
+        self.twoRowOverflowEnabled = try c.decodeIfPresent(Bool.self, forKey: .twoRowOverflowEnabled) ?? d.twoRowOverflowEnabled
+        self.spacingPreset = try c.decodeIfPresent(SpacingPreset.self, forKey: .spacingPreset) ?? d.spacingPreset
+        self.autoPrivacyOnMirror = try c.decodeIfPresent(Bool.self, forKey: .autoPrivacyOnMirror) ?? d.autoPrivacyOnMirror
+        self.autoPrivacyAppsEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoPrivacyAppsEnabled) ?? d.autoPrivacyAppsEnabled
+        self.watchedPrivacyBundleIDs = try c.decodeIfPresent([String].self, forKey: .watchedPrivacyBundleIDs) ?? d.watchedPrivacyBundleIDs
+        self.livePixelIconsEnabled = try c.decodeIfPresent(Bool.self, forKey: .livePixelIconsEnabled) ?? d.livePixelIconsEnabled
+        self.hasCompletedOnboarding = try c.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? d.hasCompletedOnboarding
+        self.customAliases = try c.decodeIfPresent([String: String].self, forKey: .customAliases) ?? d.customAliases
+        self.lastKnownZones = try c.decodeIfPresent([String: MenuBarZone].self, forKey: .lastKnownZones) ?? d.lastKnownZones
+        self.recentItemIDs = try c.decodeIfPresent([String].self, forKey: .recentItemIDs) ?? d.recentItemIDs
+    }
 }
 
 public enum AppConfigLoadResult: Equatable, Sendable {

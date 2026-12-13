@@ -77,6 +77,52 @@ public enum IndicatorStyle: String, Codable, Sendable, CaseIterable {
     case capsule
 }
 
+public struct PreferredRightOffsets: Equatable, Sendable {
+    public let privacyExit: Double
+    public let privacySpacer: Double
+    public let mainToggle: Double
+    public let hiddenSpacer: Double
+    public let alwaysHiddenSpacer: Double
+
+    public init(
+        privacyExit: Double,
+        privacySpacer: Double,
+        mainToggle: Double,
+        hiddenSpacer: Double,
+        alwaysHiddenSpacer: Double
+    ) {
+        self.privacyExit = privacyExit
+        self.privacySpacer = privacySpacer
+        self.mainToggle = mainToggle
+        self.hiddenSpacer = hiddenSpacer
+        self.alwaysHiddenSpacer = alwaysHiddenSpacer
+    }
+}
+
+public enum DividerPlacementPreset: String, Codable, Sendable, CaseIterable {
+    case minimal   // Keeps ~2-3 icons visible right of MenuClear
+    case balanced  // Keeps ~4-5 icons visible right of MenuClear (recommended for 14" Notch)
+    case spacious  // Keeps ~7-8 icons visible right of MenuClear
+
+    public var preferredRightOffsets: PreferredRightOffsets {
+        let mainOffset: Double
+        switch self {
+        case .minimal: mainOffset = 240.0
+        case .balanced: mainOffset = 340.0
+        case .spacious: mainOffset = 465.0
+        }
+        return PreferredRightOffsets(
+            privacyExit: 175.0,
+            privacySpacer: 176.0,
+            mainToggle: mainOffset,
+            hiddenSpacer: mainOffset + 1.0,
+            // Place alwaysHiddenSpacer far left of all existing menu bar apps so existing apps
+            // land cleanly in the Hidden zone (not trapped in Always-Hidden!) out of the box.
+            alwaysHiddenSpacer: 2500.0
+        )
+    }
+}
+
 public enum SpacingPreset: String, Codable, Sendable, CaseIterable {
     case systemDefault
     case comfortable
