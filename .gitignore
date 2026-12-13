@@ -5,6 +5,8 @@
 .swiftpm/
 DerivedData/
 build/
+dist/
+*.dmg
 *.xcuserstate
 
 # macOS & exFAT AppleDouble metadata

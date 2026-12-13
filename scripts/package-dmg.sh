@@ -19,19 +19,23 @@ VERSION="${MENUCLEAR_VERSION:-1.0.0-beta.1}"
 "$SRC_ROOT/scripts/build-macos.sh" build-app Release
 
 APP_SRC="$DERIVED/Build/Products/Release/MenuClear.app"
-DMG_STAGE="$DIST_DIR/dmg-root"
+DMG_STAGE="$DIST_DIR/dmg-root-${VERSION}"
 DMG_OUT="$DIST_DIR/MenuClear-${VERSION}.dmg"
 
-rm -rf "$DMG_STAGE" "$DMG_OUT"
 mkdir -p "$DMG_STAGE"
-cp -R "$APP_SRC" "$DMG_STAGE/"
-ln -s /Applications "$DMG_STAGE/Applications"
+ditto "$APP_SRC" "$DMG_STAGE/MenuClear.app"
+ln -sfn /Applications "$DMG_STAGE/Applications"
 
-if [[ -n "${DEVELOPER_ID_APPLICATION:-}" ]]; then
-  echo "Signing MenuClear.app with Developer ID: $DEVELOPER_ID_APPLICATION"
-  codesign --deep --force --options runtime --timestamp \
+if [[ -n "${CODESIGN_IDENTITY:-${DEVELOPER_ID_APPLICATION:-}}" ]]; then
+  SIGN_ID="${CODESIGN_IDENTITY:-$DEVELOPER_ID_APPLICATION}"
+  echo "Signing MenuClear.app with identity: $SIGN_ID"
+  TIMESTAMP_FLAG="--timestamp=none"
+  if [[ "$SIGN_ID" == *"Developer ID"* ]]; then
+    TIMESTAMP_FLAG="--timestamp"
+  fi
+  codesign --deep --force --options runtime "$TIMESTAMP_FLAG" \
     --entitlements "$SRC_ROOT/App/MenuClearApp/Resources/MenuClear.entitlements" \
-    --sign "$DEVELOPER_ID_APPLICATION" \
+    --sign "$SIGN_ID" \
     "$DMG_STAGE/MenuClear.app"
 fi
 
