@@ -35,10 +35,74 @@
     },
     "layout.hint" : {
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drag icons across trays to choose what stays on the menu bar vs. tucked into the fixed button drawer, or drag horizontally to reorder." } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコンをドラッグして常時表示・収納・常に非表示を自由に切り替え、左右の並び替えもできます。" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘을 드래그해 상단 표시/서랍 숨김 구역을 나누고 좌우 순서를 자유롭게 정렬하세요." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "直接拖拽卡片决定哪些常驻顶栏、哪些收进固定按钮抽屉，拖动到任意图标上即可自由排序（悬停也支持一键微调）。" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drag icons smoothly across trays or onto any card to reorder. Edits are staged locally with zero lag — click Apply Changes below when ready." } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "アイコンを自由にドラッグして表示・収納・順番を調整できます。編集中は即座に動かず滑らか、下の「変更を適用」で一括反映されます。" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "아이콘을 자유롭게 드래그해 구역과 순서를 정리하세요. 편집 중에는 끊김 없이 임시 저장되며, 아래 '변경 사항 적용'을 누르면 한 번에 반영됩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "自由拖拽卡片调整展示区与先后顺序（暂存草稿零卡顿），全部排好后点底部「提交并应用」一次性写入顶栏。" } }
+      }
+    },
+    "layout.footer.clean" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Layout synced with menu bar · Drag cards to stage edits" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバーと同期済み・ドラッグで変更を下書きできます" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대와 동기화됨 · 카드를 드래그해 변경 사항을 예약하세요" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前布局已与顶部菜单栏同步 · 拖拽卡片后统一提交" } }
+      }
+    },
+    "layout.footer.pending" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld pending changes — click Apply to update menu bar" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld 件の未適用変更があります（適用ボタンで一括反映）" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "적용 대기 중인 변경 %lld건 · 아래 버튼으로 한 번에 반영" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已暂存 %lld 项布局改动 · 点击右侧提交后生效" } }
+      }
+    },
+    "layout.footer.syncing" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Applying to menu bar (%lld/%lld)…" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバーへ反映中 (%lld/%lld)…" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대에 적용 중 (%lld/%lld)…" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在批量应用到顶部菜单栏 (%lld/%lld)…" } }
+      }
+    },
+    "layout.discard" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Discard" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "元に戻す" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "되돌리기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "还原" } }
+      }
+    },
+    "layout.apply" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apply Changes" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "変更を適用" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "변경 사항 적용" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提交并应用" } }
+      }
+    },
+    "layout.ctx.visible" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move to Visible (Menu Bar)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常時表示へ移動" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "상단 표시 구역으로 이동" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂存移至：常驻展示区" } }
+      }
+    },
+    "layout.ctx.hidden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move to Hidden Drawer" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "収納ドロワーへ移動" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "숨김 서랍으로 이동" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂存移至：收纳抽屉区" } }
+      }
+    },
+    "layout.ctx.always" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Move to Always Hidden" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "常に非表示へ移動" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "항상 숨김으로 이동" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂存移至：彻底隐藏区" } }
       }
     },
     "layout.syncing" : {

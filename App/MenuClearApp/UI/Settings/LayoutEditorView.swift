@@ -2,29 +2,35 @@ import AppKit
 import MenuClearCore
 import SwiftUI
 
-/// Visual Drag-and-Drop Menu Bar Layout & Sort Workbench.
-/// Lets users drag icons freely across Visible (Top Bar), Hidden (Fixed Drawer), and Always Hidden zones,
-/// and reorder items left-to-right with zero manual ⌘+Drag wrestling.
+/// Silky-Smooth Draft Drag-and-Drop Menu Bar Layout & Sort Workbench.
+/// All drags stage purely in local memory (zero cursor hijacking / zero stutter);
+/// changes commit cleanly in one minimal batch when the user clicks "Apply Changes".
 struct LayoutEditorView: View {
     let coordinator: MenuClearCoordinator
     @State private var targetedZone: MenuBarZone?
     @State private var targetedItemID: String?
 
+    private var changedIDs: Set<String> {
+        coordinator.pendingChangedItemIDs
+    }
+
     private var visibleItems: [MenuBarItemDescriptor] {
-        coordinator.discoveredItems.filter { $0.zone == .visible || $0.zone == .privacySafe }
+        let movable = coordinator.draftItems.filter { $0.zone == .visible }
+        let pinned = coordinator.draftItems.filter { $0.zone == .privacySafe }
+        return movable + pinned
     }
 
     private var hiddenItems: [MenuBarItemDescriptor] {
-        coordinator.discoveredItems.filter { $0.zone == .hidden }
+        coordinator.draftItems.filter { $0.zone == .hidden }
     }
 
     private var alwaysHiddenItems: [MenuBarItemDescriptor] {
-        coordinator.discoveredItems.filter { $0.zone == .alwaysHidden }
+        coordinator.draftItems.filter { $0.zone == .alwaysHidden }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            // Top helper & sync status bar
+            // Top helper & refresh bar
             HStack(spacing: 10) {
                 Image(systemName: coordinator.isSyncingLayout ? "arrow.trianglehead.2.clockwise" : "hand.draw")
                     .font(.system(size: 14, weight: .medium))
@@ -42,6 +48,7 @@ struct LayoutEditorView: View {
                 .buttonStyle(.bordered)
                 .tint(.primary)
                 .controlSize(.small)
+                .disabled(coordinator.isSyncingLayout)
             }
             .padding(12)
             .background(BrandTheme.glacialSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -115,8 +122,12 @@ struct LayoutEditorView: View {
                 )
             }
         }
+        .opacity(coordinator.isSyncingLayout ? 0.72 : 1.0)
+        .allowsHitTesting(!coordinator.isSyncingLayout)
         .onAppear {
-            coordinator.refreshCatalog()
+            if !coordinator.hasPendingLayoutChanges {
+                coordinator.refreshCatalog()
+            }
         }
     }
 
@@ -156,18 +167,18 @@ struct LayoutEditorView: View {
                     Spacer()
                     Text(String(localized: "layout.drop.empty"))
                         .font(.system(size: 12))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(isDropTargeted ? accent : .secondary.opacity(0.65))
                     Spacer()
                 }
-                .padding(.vertical, 18)
+                .padding(.vertical, 20)
                 .background(
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                        .strokeBorder(style: StrokeStyle(lineWidth: isDropTargeted ? 1.5 : 1, dash: [5, 4]))
                         .foregroundStyle(isDropTargeted ? accent : BrandTheme.subtleBorder)
                 )
             } else {
                 LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 136, maximum: 190), spacing: 8)],
+                    columns: [GridItem(.adaptive(minimum: 142, maximum: 196), spacing: 8)],
                     alignment: .leading,
                     spacing: 8
                 ) {
@@ -176,17 +187,31 @@ struct LayoutEditorView: View {
                             coordinator: coordinator,
                             item: item,
                             isDropTargeted: targetedItemID == item.id,
+                            isPendingChange: changedIDs.contains(item.id),
                             onDropBefore: { draggedID in
                                 guard draggedID != item.id else { return false }
-                                coordinator.moveItemInLayout(
-                                    itemID: draggedID,
-                                    toZone: zone,
-                                    beforeItemID: item.id
-                                )
+                                targetedItemID = nil
+                                targetedZone = nil
+                                withAnimation(.snappy(duration: 0.22)) {
+                                    coordinator.stageMoveItemInDraft(
+                                        itemID: draggedID,
+                                        toZone: zone,
+                                        beforeItemID: item.id
+                                    )
+                                }
                                 return true
                             },
                             onTargetChanged: { targeted in
                                 targetedItemID = targeted ? item.id : (targetedItemID == item.id ? nil : targetedItemID)
+                            },
+                            onStageMoveToZone: { targetZone in
+                                withAnimation(.snappy(duration: 0.22)) {
+                                    coordinator.stageMoveItemInDraft(
+                                        itemID: item.id,
+                                        toZone: targetZone,
+                                        beforeItemID: nil
+                                    )
+                                }
                             }
                         )
                     }
@@ -196,15 +221,20 @@ struct LayoutEditorView: View {
         .padding(14)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isDropTargeted ? accent.opacity(0.08) : BrandTheme.cardFill)
+                .fill(isDropTargeted ? accent.opacity(0.09) : BrandTheme.cardFill)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(isDropTargeted ? accent : BrandTheme.subtleBorder, lineWidth: isDropTargeted ? 1.5 : 0.75)
+                .strokeBorder(isDropTargeted ? accent : BrandTheme.subtleBorder, lineWidth: isDropTargeted ? 1.6 : 0.75)
         )
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .dropDestination(for: String.self) { droppedIDs, _ in
             guard let draggedID = droppedIDs.first else { return false }
-            coordinator.moveItemInLayout(itemID: draggedID, toZone: zone, beforeItemID: nil)
+            targetedZone = nil
+            targetedItemID = nil
+            withAnimation(.snappy(duration: 0.22)) {
+                coordinator.stageMoveItemInDraft(itemID: draggedID, toZone: zone, beforeItemID: nil)
+            }
             return true
         } isTargeted: { targeted in
             targetedZone = targeted ? zone : (targetedZone == zone ? nil : targetedZone)
@@ -212,12 +242,87 @@ struct LayoutEditorView: View {
     }
 }
 
+/// Sticky bottom Commit Bar pinned below ScrollView in the Layout tab so Discard & Apply are always 1 click away.
+struct LayoutCommitFooterBar: View {
+    let coordinator: MenuClearCoordinator
+
+    private var pendingCount: Int {
+        coordinator.pendingChangedItemIDs.count
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 12) {
+                if coordinator.isSyncingLayout {
+                    ProgressView()
+                        .controlSize(.small)
+                    Text(syncStatusText)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(BrandTheme.glacialAccent)
+                } else if pendingCount > 0 {
+                    Circle()
+                        .fill(BrandTheme.glacialAccent)
+                        .frame(width: 8, height: 8)
+                    Text(String(format: String(localized: "layout.footer.pending"), Int64(pendingCount)))
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(.primary)
+                } else {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 13))
+                        .foregroundStyle(BrandTheme.privacyGreen)
+                    Text(String(localized: "layout.footer.clean"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Button(String(localized: "layout.discard")) {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        coordinator.discardLayoutDraft()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .tint(.primary)
+                .controlSize(.regular)
+                .disabled(pendingCount == 0 || coordinator.isSyncingLayout)
+
+                Button(String(localized: "layout.apply")) {
+                    coordinator.commitLayoutDraft()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(BrandTheme.glacialAccent)
+                .controlSize(.regular)
+                .disabled(pendingCount == 0 || coordinator.isSyncingLayout)
+                .keyboardShortcut(.return, modifiers: .command)
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
+            .background(.ultraThinMaterial)
+        }
+    }
+
+    private var syncStatusText: String {
+        if coordinator.layoutSyncTotal > 0 {
+            return String(
+                format: String(localized: "layout.footer.syncing"),
+                Int64(coordinator.layoutSyncCompleted),
+                Int64(coordinator.layoutSyncTotal)
+            )
+        }
+        return String(localized: "layout.syncing")
+    }
+}
+
 private struct LayoutItemChip: View {
     let coordinator: MenuClearCoordinator
     let item: MenuBarItemDescriptor
     let isDropTargeted: Bool
+    let isPendingChange: Bool
     let onDropBefore: (String) -> Bool
     let onTargetChanged: (Bool) -> Void
+    let onStageMoveToZone: (MenuBarZone) -> Void
 
     @State private var isHovered = false
 
@@ -226,86 +331,138 @@ private struct LayoutItemChip: View {
     }
 
     var body: some View {
-        HStack(spacing: 7) {
+        let chipContent = HStack(spacing: 7) {
             Image(nsImage: coordinator.catalogEngine.icon(for: item))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 18, height: 18)
 
-            Text(item.appName)
+            Text(item.displayName)
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
                 .truncationMode(.tail)
 
             Spacer(minLength: 2)
 
+            if isPendingChange {
+                Circle()
+                    .fill(BrandTheme.glacialAccent)
+                    .frame(width: 6, height: 6)
+            }
+
             if isPinned {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 10))
                     .foregroundStyle(.tertiary)
-            } else if isHovered {
-                HStack(spacing: 3) {
-                    miniBtn("chevron.left") {
-                        coordinator.nudgeItemInLayout(itemID: item.id, delta: -1)
-                    }
-                    miniBtn("chevron.right") {
-                        coordinator.nudgeItemInLayout(itemID: item.id, delta: 1)
-                    }
-                    miniBtn(item.zone == .visible ? "eye.slash" : "eye") {
-                        coordinator.moveItemInLayout(
-                            itemID: item.id,
-                            toZone: item.zone == .visible ? .hidden : .visible,
-                            beforeItemID: nil
-                        )
-                    }
-                }
+            } else {
+                Image(systemName: "line.3.horizontal")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(isHovered ? .secondary : .tertiary)
             }
         }
         .padding(.horizontal, 9)
-        .padding(.vertical, 7)
+        .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(isDropTargeted ? BrandTheme.glacialSoft : Color(nsColor: .controlBackgroundColor).opacity(0.72))
+                .fill(chipFillColor)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .strokeBorder(isDropTargeted ? BrandTheme.glacialAccent : BrandTheme.subtleBorder, lineWidth: isDropTargeted ? 1.5 : 0.75)
+                .strokeBorder(chipBorderColor, lineWidth: isDropTargeted ? 1.5 : (isPendingChange ? 1.1 : 0.75))
         )
-        .onHover { hovering in
-            isHovered = hovering
+        .overlay(alignment: .leading) {
+            if isDropTargeted {
+                Capsule()
+                    .fill(BrandTheme.glacialAccent)
+                    .frame(width: 3, height: 22)
+                    .offset(x: -5)
+            }
         }
-        .modifier(DraggableIfMovable(itemID: item.id, isPinned: isPinned))
-        .dropDestination(for: String.self) { droppedIDs, _ in
-            guard let draggedID = droppedIDs.first else { return false }
-            return onDropBefore(draggedID)
-        } isTargeted: { targeted in
-            onTargetChanged(targeted)
-        }
-        .help(item.displaySubtitle.isEmpty ? item.appName : "\(item.appName) · \(item.displaySubtitle)")
+        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+
+        chipContent
+            .onHover { hovering in
+                isHovered = hovering
+            }
+            .modifier(DraggableChipModifier(itemID: item.id, isPinned: isPinned, preview: {
+                HStack(spacing: 6) {
+                    Image(nsImage: coordinator.catalogEngine.icon(for: item))
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 16, height: 16)
+                    Text(item.displayName)
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(BrandTheme.glacialAccent.opacity(0.6), lineWidth: 1)
+                )
+            }))
+            .dropDestination(for: String.self) { droppedIDs, _ in
+                guard let draggedID = droppedIDs.first else { return false }
+                return onDropBefore(draggedID)
+            } isTargeted: { targeted in
+                onTargetChanged(targeted)
+            }
+            .contextMenu {
+                if !isPinned {
+                    if item.zone != .visible {
+                        Button(String(localized: "layout.ctx.visible")) {
+                            onStageMoveToZone(.visible)
+                        }
+                    }
+                    if item.zone != .hidden {
+                        Button(String(localized: "layout.ctx.hidden")) {
+                            onStageMoveToZone(.hidden)
+                        }
+                    }
+                    if item.zone != .alwaysHidden {
+                        Button(String(localized: "layout.ctx.always")) {
+                            onStageMoveToZone(.alwaysHidden)
+                        }
+                    }
+                }
+            }
+            .help(item.displaySubtitle.isEmpty ? item.appName : "\(item.appName) · \(item.displaySubtitle)")
     }
 
-    private func miniBtn(_ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 9.5, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .frame(width: 17, height: 17)
-                .background(BrandTheme.cardFill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+    private var chipFillColor: Color {
+        if isDropTargeted {
+            return BrandTheme.glacialSoft
         }
-        .buttonStyle(.plain)
+        if isPendingChange {
+            return BrandTheme.glacialSoft.opacity(0.65)
+        }
+        return Color(nsColor: .controlBackgroundColor).opacity(isHovered ? 0.92 : 0.72)
+    }
+
+    private var chipBorderColor: Color {
+        if isDropTargeted {
+            return BrandTheme.glacialAccent
+        }
+        if isPendingChange {
+            return BrandTheme.glacialAccent.opacity(0.55)
+        }
+        return isHovered ? BrandTheme.subtleBorder.opacity(1.5) : BrandTheme.subtleBorder
     }
 }
 
-private struct DraggableIfMovable: ViewModifier {
+private struct DraggableChipModifier<Preview: View>: ViewModifier {
     let itemID: String
     let isPinned: Bool
+    @ViewBuilder let preview: () -> Preview
 
     @ViewBuilder
     func body(content: Content) -> some View {
         if isPinned {
             content
         } else {
-            content.draggable(itemID)
+            content.draggable(itemID) {
+                preview()
+            }
         }
     }
 }

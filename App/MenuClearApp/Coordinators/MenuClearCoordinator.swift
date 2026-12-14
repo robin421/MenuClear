@@ -10,13 +10,24 @@ final class MenuClearCoordinator {
     var config: AppConfig
     var expansionState: BarExpansionState = .collapsed
     var discoveredItems: [MenuBarItemDescriptor] = []
+    var draftItems: [MenuBarItemDescriptor] = []
     var livePixelIcons: [String: NSImage] = [:]
     var hasAccessibilityPermission: Bool = false
     var hasScreenRecordingPermission: Bool = false
     var previewFreeTier: Bool = false
     var isSyncingLayout: Bool = false
+    var layoutSyncCompleted: Int = 0
+    var layoutSyncTotal: Int = 0
     var statusBannerMessage: String?
     var lastUpdateResult: UpdateCheckResult?
+
+    var pendingChangedItemIDs: Set<String> {
+        LayoutOrderingEngine.changedItemIDs(baseline: discoveredItems, draft: draftItems)
+    }
+
+    var hasPendingLayoutChanges: Bool {
+        !pendingChangedItemIDs.isEmpty
+    }
 
     // Engines & Services
     private var stateMachine: StatusBarStateMachine
@@ -243,6 +254,7 @@ final class MenuClearCoordinator {
             }
         } else {
             discoveredItems = []
+            draftItems = []
             ensurePermissionWatcherIfNeeded()
         }
     }
@@ -270,17 +282,27 @@ final class MenuClearCoordinator {
         refreshPermissionFlags()
         guard hasAccessibilityPermission else {
             discoveredItems = []
+            draftItems = []
             return
         }
+        guard !isSyncingLayout else { return }
+
+        let hadUnsavedDraft = hasPendingLayoutChanges
         let scanned = catalogEngine.scanMenuBarItems(
             spacers: spacerEngine.currentSpacerXPositions(),
             aliases: config.customAliases,
             isCollapsed: expansionState == .collapsed || expansionState == .expandedFloating
         )
-        discoveredItems = LayoutOrderingEngine.applyCustomOrder(
+        let ordered = LayoutOrderingEngine.applyCustomOrder(
             items: scanned,
             savedOrder: config.customItemOrder
         )
+        discoveredItems = ordered
+        if hadUnsavedDraft {
+            draftItems = LayoutOrderingEngine.mergeFreshScan(fresh: ordered, intoDraft: draftItems)
+        } else {
+            draftItems = ordered
+        }
         let updatedCache = catalogEngine.currentZoneCache()
         if updatedCache != config.lastKnownZones {
             config.lastKnownZones = updatedCache
@@ -310,65 +332,78 @@ final class MenuClearCoordinator {
         applyTransitionResult(result)
     }
 
-    func moveItemInLayout(itemID: String, toZone: MenuBarZone, beforeItemID: String?) {
-        guard let originalItem = discoveredItems.first(where: { $0.id == itemID }) else { return }
-        guard !LayoutOrderingEngine.isSystemPinned(originalItem) else { return }
+    /// Stages a drag-and-drop move purely in local draft memory (zero lag / zero cursor hijacking).
+    /// Changes only apply to the real macOS top menu bar when the user explicitly clicks "Apply Changes".
+    func stageMoveItemInDraft(itemID: String, toZone: MenuBarZone, beforeItemID: String?) {
+        guard !isSyncingLayout else { return }
+        guard let item = draftItems.first(where: { $0.id == itemID }) else { return }
+        guard !LayoutOrderingEngine.isSystemPinned(item) else { return }
 
-        let beforeNeighbor = beforeItemID.flatMap { bid in
-            discoveredItems.first(where: { $0.id == bid })
-        }
-
-        // Optimistic immediate UI & drawer order update
-        let updated = LayoutOrderingEngine.move(
+        draftItems = LayoutOrderingEngine.move(
             itemID: itemID,
             toZone: toZone,
             beforeItemID: beforeItemID,
-            in: discoveredItems
+            in: draftItems
         )
-        discoveredItems = updated
-        config.customItemOrder = updated.map(\.id)
-        for item in updated {
+    }
+
+    func discardLayoutDraft() {
+        guard !isSyncingLayout else { return }
+        draftItems = discoveredItems
+    }
+
+    /// Commits all staged drag-and-drop edits in one smooth minimal batch.
+    func commitLayoutDraft() {
+        guard !isSyncingLayout, hasPendingLayoutChanges else { return }
+        let baseline = discoveredItems
+        let targetDraft = draftItems
+        let plan = LayoutOrderingEngine.computeSyncPlan(baseline: baseline, draft: targetDraft)
+
+        // Persist user sort order & zone intent immediately so Drawer reflects changes right away
+        config.customItemOrder = targetDraft.map(\.id)
+        for item in targetDraft {
             config.lastKnownZones[item.id] = item.zone
         }
         catalogEngine.seedZoneCache(config.lastKnownZones)
         saveConfig()
+        discoveredItems = targetDraft
 
-        // Sync real macOS top menu bar cleanly via synthetic ⌘+Drag (only when zone changed or sorting visible bar)
-        guard hasAccessibilityPermission,
-              (originalItem.zone != toZone || toZone == .visible) else {
+        guard hasAccessibilityPermission, !plan.isEmpty else {
+            // Pure in-drawer reorder needs zero macOS ⌘+Drag — instant zero-stutter commit!
+            if expansionState == .expandedFloating {
+                onShowFloatingBar?()
+            }
             return
         }
 
+        let itemsByID = Dictionary(uniqueKeysWithValues: baseline.map { ($0.id, $0) })
         isSyncingLayout = true
+        layoutSyncCompleted = 0
+        layoutSyncTotal = plan.count
+
         Task { @MainActor [weak self] in
             guard let self else { return }
-            _ = await self.dragReorderEngine.moveItem(
-                originalItem,
-                toZone: toZone,
-                beforeNeighbor: beforeNeighbor,
+            await self.dragReorderEngine.applySyncPlan(
+                plan,
+                itemsByID: itemsByID,
                 spacerEngine: self.spacerEngine,
+                onProgress: { [weak self] completed, total in
+                    self?.layoutSyncCompleted = completed
+                    self?.layoutSyncTotal = total
+                },
                 restoreSpacers: { [weak self] in
                     self?.applyCurrentState()
                 }
             )
             try? await Task.sleep(for: .milliseconds(220))
             self.isSyncingLayout = false
+            self.layoutSyncCompleted = 0
+            self.layoutSyncTotal = 0
+            self.draftItems = self.discoveredItems
             self.refreshCatalog()
-        }
-    }
-
-    func nudgeItemInLayout(itemID: String, delta: Int) {
-        guard let item = discoveredItems.first(where: { $0.id == itemID }) else { return }
-        let zoneItems = discoveredItems.filter { $0.zone == item.zone && !LayoutOrderingEngine.isSystemPinned($0) }
-        guard let idx = zoneItems.firstIndex(where: { $0.id == itemID }) else { return }
-        let targetIdx = idx + delta
-        guard zoneItems.indices.contains(targetIdx) else { return }
-        if delta < 0 {
-            moveItemInLayout(itemID: itemID, toZone: item.zone, beforeItemID: zoneItems[targetIdx].id)
-        } else {
-            let afterIdx = targetIdx + 1
-            let beforeID = zoneItems.indices.contains(afterIdx) ? zoneItems[afterIdx].id : nil
-            moveItemInLayout(itemID: itemID, toZone: item.zone, beforeItemID: beforeID)
+            if self.expansionState == .expandedFloating {
+                self.onShowFloatingBar?()
+            }
         }
     }
 

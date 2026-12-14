@@ -65,4 +65,55 @@ struct LayoutOrderingEngineTests {
         #expect(hiddenIDs == ["appB", "appA"])
         #expect(visibleIDs == ["appD", "appC"])
     }
+
+    @Test func testChangedItemIDsUsesMinimalLCSDiff() {
+        let base = makeItems()
+        // Move only appD before appC inside Visible -> should report 1 changed item, not 2
+        let draft = LayoutOrderingEngine.move(itemID: "appD", toZone: .visible, beforeItemID: "appC", in: base)
+        let changed = LayoutOrderingEngine.changedItemIDs(baseline: base, draft: draft)
+        #expect(changed.count == 1)
+        #expect(changed == Set(["appD"]) || changed == Set(["appC"]))
+    }
+
+    @Test func testSyncPlanEmitsZeroPhysicalDragsForHiddenDrawerReorderOnly() {
+        let base = makeItems()
+        let draft = LayoutOrderingEngine.move(itemID: "appB", toZone: .hidden, beforeItemID: "appA", in: base)
+        let changed = LayoutOrderingEngine.changedItemIDs(baseline: base, draft: draft)
+        let plan = LayoutOrderingEngine.computeSyncPlan(baseline: base, draft: draft)
+
+        #expect(changed.count == 1)
+        #expect(plan.isEmpty)
+    }
+
+    @Test func testSyncPlanOrdersMultipleVisibleArrivalsRightToLeft() {
+        let base = makeItems()
+        // Move appA and appB from hidden into visible right before appD -> [appC, appA, appB, appD]
+        var draft = LayoutOrderingEngine.move(itemID: "appA", toZone: .visible, beforeItemID: "appD", in: base)
+        draft = LayoutOrderingEngine.move(itemID: "appB", toZone: .visible, beforeItemID: "appD", in: draft)
+
+        let plan = LayoutOrderingEngine.computeSyncPlan(baseline: base, draft: draft)
+        #expect(plan == [
+            LayoutSyncOperation(itemID: "appB", fromZone: .hidden, toZone: .visible, beforeItemID: "appD"),
+            LayoutSyncOperation(itemID: "appA", fromZone: .hidden, toZone: .visible, beforeItemID: "appB")
+        ])
+    }
+
+    @Test func testMergeFreshScanPreservesStagedDraftMovesAndAppendsNewApps() {
+        let base = makeItems()
+        let draft = LayoutOrderingEngine.move(itemID: "appA", toZone: .visible, beforeItemID: "appC", in: base)
+
+        var fresh = base
+        fresh.append(MenuBarItemDescriptor(
+            id: "appE",
+            pid: 9,
+            bundleIdentifier: "com.e",
+            appName: "Echo",
+            frame: CGRect(x: 200, y: 4, width: 24, height: 24),
+            zone: .hidden
+        ))
+
+        let merged = LayoutOrderingEngine.mergeFreshScan(fresh: fresh, intoDraft: draft)
+        #expect(merged.first(where: { $0.id == "appA" })?.zone == .visible)
+        #expect(merged.first(where: { $0.id == "appE" })?.zone == .hidden)
+    }
 }

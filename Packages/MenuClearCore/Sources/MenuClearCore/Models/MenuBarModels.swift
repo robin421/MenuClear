@@ -45,6 +45,24 @@ public struct MenuBarItemDescriptor: Identifiable, Hashable, Codable, Sendable {
         self.customAlias = customAlias
     }
 
+    /// Human-friendly short label for Layout Workbench cards and Floating Drawer tooltips.
+    /// Surfaces specific macOS Control Center / Input Source names (Wi-Fi, Battery, Focus, Clock, etc.)
+    /// instead of repeating "Control Center" across multiple cards.
+    public var displayName: String {
+        if let alias = customAlias?.trimmingCharacters(in: .whitespacesAndNewlines), !alias.isEmpty {
+            return alias
+        }
+        if isSystemItem, let title = itemTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
+            // Trim overly verbose battery/clock status tails after comma if present (e.g., "电池，100%" -> "电池")
+            if let comma = title.firstIndex(where: { $0 == "," || $0 == "，" }) {
+                let head = title[..<comma].trimmingCharacters(in: .whitespacesAndNewlines)
+                if !head.isEmpty { return String(head) }
+            }
+            return title
+        }
+        return appName
+    }
+
     public var displaySubtitle: String {
         if let title = itemTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty {
             return title

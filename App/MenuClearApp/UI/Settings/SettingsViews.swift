@@ -174,6 +174,10 @@ struct SettingsRootView: View {
                 .padding(.horizontal, 24)
                 .padding(.vertical, 18)
             }
+
+            if activeTab == .layout && coordinator.hasAccessibilityPermission {
+                LayoutCommitFooterBar(coordinator: coordinator)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
