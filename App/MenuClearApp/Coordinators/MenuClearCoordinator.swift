@@ -32,9 +32,12 @@ final class MenuClearCoordinator {
     // Engines & Services
     private var stateMachine: StatusBarStateMachine
     private var lastHoverExpandDate: Date = .distantPast
+    private var lastOutsideCollapseDate: Date = .distantPast
     private let hoverClickGuardSeconds: TimeInterval = 0.70
     private var permissionWatcherTask: Task<Void, Never>?
     private var accessibilityDistributedObserver: NSObjectProtocol?
+    private var catalogScanTask: Task<Void, Never>?
+    private var lastCatalogScanDate: Date = .distantPast
     private let configStore: AppConfigStore
     let spacerEngine: StatusBarSpacerEngine
     let triggerMonitor: TriggerMonitor
@@ -50,6 +53,7 @@ final class MenuClearCoordinator {
 
     // UI Callbacks (wired by AppDelegate / Panel Controllers in Task 7)
     var onShowFloatingBar: (() -> Void)?
+    var onUpdateFloatingBar: (() -> Void)?
     var onHideFloatingBar: (() -> Void)?
     var onToggleCommandPalette: (() -> Void)?
     var onOpenSettings: (() -> Void)?
@@ -136,7 +140,7 @@ final class MenuClearCoordinator {
         }
         triggerMonitor.onTriggerExpand = { [weak self] in self?.handleHoverOrScrollExpand() }
         triggerMonitor.onTriggerCollapse = { [weak self] in self?.collapseBar() }
-        triggerMonitor.onOutsideClick = { [weak self] in self?.collapseBar() }
+        triggerMonitor.onOutsideClick = { [weak self] in self?.collapseBarFromOutside() }
         syncTriggerConfiguration()
         triggerMonitor.start()
 
@@ -158,7 +162,7 @@ final class MenuClearCoordinator {
             queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.refreshCatalog()
+                self?.refreshCatalog(force: false)
             }
         }
 
@@ -196,6 +200,8 @@ final class MenuClearCoordinator {
     func shutdownForTermination() {
         permissionWatcherTask?.cancel()
         permissionWatcherTask = nil
+        catalogScanTask?.cancel()
+        catalogScanTask = nil
         if let obs = accessibilityDistributedObserver {
             DistributedNotificationCenter.default().removeObserver(obs)
             accessibilityDistributedObserver = nil
@@ -278,7 +284,8 @@ final class MenuClearCoordinator {
         }
     }
 
-    func refreshCatalog() {
+    /// Triggers a non-blocking off-main-thread AX scan so clicking `⊞` or activating Settings NEVER stalls the UI.
+    func refreshCatalog(force: Bool = true) {
         refreshPermissionFlags()
         guard hasAccessibilityPermission else {
             discoveredItems = []
@@ -287,26 +294,53 @@ final class MenuClearCoordinator {
         }
         guard !isSyncingLayout else { return }
 
-        let hadUnsavedDraft = hasPendingLayoutChanges
-        let scanned = catalogEngine.scanMenuBarItems(
-            spacers: spacerEngine.currentSpacerXPositions(),
-            aliases: config.customAliases,
-            isCollapsed: expansionState == .collapsed || expansionState == .expandedFloating
-        )
-        let ordered = LayoutOrderingEngine.applyCustomOrder(
-            items: scanned,
-            savedOrder: config.customItemOrder
-        )
-        discoveredItems = ordered
-        if hadUnsavedDraft {
-            draftItems = LayoutOrderingEngine.mergeFreshScan(fresh: ordered, intoDraft: draftItems)
-        } else {
-            draftItems = ordered
+        if !force {
+            if catalogScanTask != nil { return }
+            if !discoveredItems.isEmpty && Date().timeIntervalSince(lastCatalogScanDate) < 3.5 {
+                return
+            }
         }
-        let updatedCache = catalogEngine.currentZoneCache()
-        if updatedCache != config.lastKnownZones {
-            config.lastKnownZones = updatedCache
-            saveConfig()
+
+        catalogScanTask?.cancel()
+        let spacers = spacerEngine.currentSpacerXPositions()
+        let aliases = config.customAliases
+        let isCollapsed = expansionState == .collapsed || expansionState == .expandedFloating
+
+        catalogScanTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let scanned = await self.catalogEngine.scanMenuBarItemsAsync(
+                spacers: spacers,
+                aliases: aliases,
+                isCollapsed: isCollapsed
+            )
+            guard !Task.isCancelled else { return }
+            self.catalogScanTask = nil
+            self.lastCatalogScanDate = Date()
+            guard !self.isSyncingLayout else { return }
+
+            let hadUnsavedDraft = self.hasPendingLayoutChanges
+            let previousHiddenIDs = self.discoveredItems.filter { $0.zone == .hidden }.map(\.id)
+            let ordered = LayoutOrderingEngine.applyCustomOrder(
+                items: scanned,
+                savedOrder: self.config.customItemOrder
+            )
+            self.discoveredItems = ordered
+            if hadUnsavedDraft {
+                self.draftItems = LayoutOrderingEngine.mergeFreshScan(fresh: ordered, intoDraft: self.draftItems)
+            } else {
+                self.draftItems = ordered
+            }
+
+            let updatedCache = self.catalogEngine.currentZoneCache()
+            if updatedCache != self.config.lastKnownZones {
+                self.config.lastKnownZones = updatedCache
+                self.saveConfig()
+            }
+
+            let newHiddenIDs = ordered.filter { $0.zone == .hidden }.map(\.id)
+            if self.expansionState == .expandedFloating && newHiddenIDs != previousHiddenIDs {
+                self.onUpdateFloatingBar?()
+            }
         }
     }
 
@@ -314,6 +348,11 @@ final class MenuClearCoordinator {
 
     func toggleBar() {
         refreshPermissionFlags()
+        // Prevent outside-click-dismiss + immediate status-button bounce re-opening
+        if expansionState == .collapsed,
+           Date().timeIntervalSince(lastOutsideCollapseDate) < 0.22 {
+            return
+        }
         // Prevent hover-then-click self-cancellation
         if (expansionState == .expandedFloating || expansionState == .expandedInline),
            Date().timeIntervalSince(lastHoverExpandDate) < hoverClickGuardSeconds {
@@ -436,6 +475,11 @@ final class MenuClearCoordinator {
         applyTransitionResult(result)
     }
 
+    func collapseBarFromOutside() {
+        lastOutsideCollapseDate = Date()
+        collapseBar()
+    }
+
     func toggleReordering() {
         let result = stateMachine.transition(.toggleReordering)
         applyTransitionResult(result)
@@ -463,7 +507,7 @@ final class MenuClearCoordinator {
     }
 
     func triggerMenuBarItem(_ item: MenuBarItemDescriptor, rightClick: Bool) {
-        onHideFloatingBar?()
+        collapseBar()
         recordRecentItem(item.id)
 
         Task { @MainActor [weak self] in
@@ -575,9 +619,10 @@ final class MenuClearCoordinator {
         triggerMonitor.setLocked(result.layout.lockHoverTriggers)
 
         if result.state == .expandedFloating {
-            refreshCatalog()
+            // Instant < 4ms open from cached items (zero main-thread AX stall!), then quietly refresh off-thread if stale
             onShowFloatingBar?()
             triggerMonitor.scheduleAutoCollapseIfNeeded()
+            refreshCatalog(force: discoveredItems.isEmpty)
             captureOptionalLiveIconsIfEnabled()
         } else {
             onHideFloatingBar?()

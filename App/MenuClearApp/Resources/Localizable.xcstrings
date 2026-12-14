@@ -193,6 +193,14 @@
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开启辅助功能即可在此展示收纳的图标（零录屏）" } }
       }
     },
+    "floating.close" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close Drawer (Esc)" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ドロワーを閉じる (Esc)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "서랍 닫기 (Esc)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭抽屉 (Esc)" } }
+      }
+    },
     "menu.layout" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Icon Layout & Reorder…" } },

@@ -3,16 +3,20 @@ import Foundation
 
 @MainActor
 final class TriggerMonitor {
+    private var isStarted = false
     private var mouseMoveMonitor: Any?
     private var scrollMonitor: Any?
     private var globalClickMonitor: Any?
+    private var localClickMonitor: Any?
+    private var globalKeyMonitor: Any?
+    private var localKeyMonitor: Any?
     private var hoverTask: Task<Void, Never>?
     private var autoCollapseTask: Task<Void, Never>?
 
-    private var hoverEnabled = true
-    private var hoverDelayMs = 220
-    private var scrollEnabled = true
-    private var autoCollapseSeconds = 5
+    private var hoverEnabled = false
+    private var hoverDelayMs = 350
+    private var scrollEnabled = false
+    private var autoCollapseSeconds = 0
     private var isLocked = false
 
     var anchorFrameProvider: (() -> CGRect?)?
@@ -33,6 +37,9 @@ final class TriggerMonitor {
         self.hoverDelayMs = max(80, hoverDelayMs)
         self.scrollEnabled = scrollEnabled
         self.autoCollapseSeconds = max(0, autoCollapseSeconds)
+        if isStarted {
+            syncOptionalMotionMonitors()
+        }
     }
 
     func setLocked(_ locked: Bool) {
@@ -45,35 +52,53 @@ final class TriggerMonitor {
 
     func start() {
         stop()
+        isStarted = true
 
-        mouseMoveMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.handleMouseMoved(at: NSEvent.mouseLocation)
-            }
-        }
-
-        scrollMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.scrollWheel]) { [weak self] event in
-            let deltaY = event.scrollingDeltaY
-            let loc = NSEvent.mouseLocation
-            Task { @MainActor [weak self] in
-                self?.handleScroll(deltaY: deltaY, at: loc)
-            }
-        }
-
+        // 1. Global clicks outside MenuClear (other apps / desktop / other menu bar items)
         globalClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             let loc = NSEvent.mouseLocation
             Task { @MainActor [weak self] in
-                self?.handleGlobalClick(at: loc)
+                self?.handlePointerDown(at: loc)
             }
         }
+
+        // 2. Local clicks inside MenuClear's own windows (e.g., clicking Settings window while Floating Bar is open!)
+        localClickMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] event in
+            let loc = NSEvent.mouseLocation
+            Task { @MainActor [weak self] in
+                self?.handlePointerDown(at: loc)
+            }
+            return event
+        }
+
+        // 3. Escape key (global + local) always closes the open Floating Bar cleanly
+        globalKeyMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+            if event.keyCode == 53 {
+                Task { @MainActor [weak self] in
+                    self?.handleEscapeKey()
+                }
+            }
+        }
+        localKeyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown]) { [weak self] event in
+            if event.keyCode == 53, (self?.isExpandedProvider?() ?? false) {
+                self?.handleEscapeKey()
+                return nil
+            }
+            return event
+        }
+
+        syncOptionalMotionMonitors()
     }
 
     func stop() {
+        isStarted = false
         hoverTask?.cancel()
         autoCollapseTask?.cancel()
-        if let m = mouseMoveMonitor { NSEvent.removeMonitor(m); mouseMoveMonitor = nil }
-        if let s = scrollMonitor { NSEvent.removeMonitor(s); scrollMonitor = nil }
+        removeOptionalMotionMonitors()
         if let c = globalClickMonitor { NSEvent.removeMonitor(c); globalClickMonitor = nil }
+        if let lc = localClickMonitor { NSEvent.removeMonitor(lc); localClickMonitor = nil }
+        if let gk = globalKeyMonitor { NSEvent.removeMonitor(gk); globalKeyMonitor = nil }
+        if let lk = localKeyMonitor { NSEvent.removeMonitor(lk); localKeyMonitor = nil }
     }
 
     func scheduleAutoCollapseIfNeeded() {
@@ -92,6 +117,44 @@ final class TriggerMonitor {
         }
     }
 
+    // MARK: - Optional Motion Monitors (0 wakeups when hover & scroll are off!)
+
+    private func syncOptionalMotionMonitors() {
+        let needsMouseMove = hoverEnabled || autoCollapseSeconds > 0
+        if needsMouseMove && mouseMoveMonitor == nil {
+            mouseMoveMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.mouseMoved]) { [weak self] _ in
+                Task { @MainActor [weak self] in
+                    self?.handleMouseMoved(at: NSEvent.mouseLocation)
+                }
+            }
+        } else if !needsMouseMove, let m = mouseMoveMonitor {
+            NSEvent.removeMonitor(m)
+            mouseMoveMonitor = nil
+            hoverTask?.cancel()
+            hoverTask = nil
+        }
+
+        if scrollEnabled && scrollMonitor == nil {
+            scrollMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.scrollWheel]) { [weak self] event in
+                let deltaY = event.scrollingDeltaY
+                let loc = NSEvent.mouseLocation
+                Task { @MainActor [weak self] in
+                    self?.handleScroll(deltaY: deltaY, at: loc)
+                }
+            }
+        } else if !scrollEnabled, let s = scrollMonitor {
+            NSEvent.removeMonitor(s)
+            scrollMonitor = nil
+        }
+    }
+
+    private func removeOptionalMotionMonitors() {
+        if let m = mouseMoveMonitor { NSEvent.removeMonitor(m); mouseMoveMonitor = nil }
+        if let s = scrollMonitor { NSEvent.removeMonitor(s); scrollMonitor = nil }
+    }
+
+    // MARK: - Event Handlers
+
     private func handleMouseMoved(at point: CGPoint) {
         guard !isLocked else { return }
 
@@ -99,7 +162,7 @@ final class TriggerMonitor {
         if expanded {
             if isPointInsideActiveZones(point) {
                 autoCollapseTask?.cancel()
-            } else if autoCollapseTask == nil || autoCollapseTask?.isCancelled == true {
+            } else if autoCollapseSeconds > 0 && (autoCollapseTask == nil || autoCollapseTask?.isCancelled == true) {
                 scheduleAutoCollapseIfNeeded()
             }
             return
@@ -138,21 +201,35 @@ final class TriggerMonitor {
         }
     }
 
-    private func handleGlobalClick(at point: CGPoint) {
+    private func handlePointerDown(at point: CGPoint) {
         guard !isLocked, (isExpandedProvider?() ?? false) else { return }
-        if !isPointInsideActiveZones(point) {
-            onOutsideClick?()
+        // Ignore clicks on our own status bar button (let its own action toggle cleanly without racing!)
+        if let anchor = anchorFrameProvider?(), anchor.insetBy(dx: -8, dy: -8).contains(point) {
+            return
         }
+        // Ignore clicks inside the open Floating Drawer panel itself
+        if let panel = floatingPanelFrameProvider?(), panel.insetBy(dx: -4, dy: -4).contains(point) {
+            return
+        }
+        // Any click anywhere else (other app, desktop, MenuClear Settings window, or other menu bar icons) closes immediately!
+        onOutsideClick?()
+    }
+
+    private func handleEscapeKey() {
+        guard !isLocked, (isExpandedProvider?() ?? false) else { return }
+        onOutsideClick?()
     }
 
     private func isPointInMenuBarBand(_ point: CGPoint) -> Bool {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(point) }) else { return false }
-        let barHeight = max(screen.safeAreaInsets.top, 28)
+        let barHeight = max(screen.safeAreaInsets.top + 8, 38)
         return point.y >= screen.frame.maxY - barHeight
     }
 
     private func isPointInsideActiveZones(_ point: CGPoint) -> Bool {
-        if isPointInMenuBarBand(point) { return true }
+        if let anchor = anchorFrameProvider?(), anchor.insetBy(dx: -8, dy: -8).contains(point) {
+            return true
+        }
         if let panel = floatingPanelFrameProvider?(), panel.insetBy(dx: -10, dy: -10).contains(point) {
             return true
         }

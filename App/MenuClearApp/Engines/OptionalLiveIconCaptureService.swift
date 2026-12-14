@@ -44,8 +44,15 @@ final class OptionalLiveIconCaptureService {
         displayID: CGDirectDisplayID,
         screenFrame: CGRect
     ) async -> [String: NSImage] {
-        // Strict gate: zero ScreenCaptureKit touches when disabled or unpermitted
+        // Strict gate: zero ScreenCaptureKit touches when disabled, unpermitted, or when all items are off-screen
         guard isEnabledByUser, hasSystemPermission, !items.isEmpty else {
+            return [:]
+        }
+        let hasOnScreenItems = items.contains { item in
+            let localX = item.frame.origin.x - screenFrame.origin.x
+            return localX >= 0 && localX + item.frame.width <= screenFrame.width && item.frame.width > 2 && item.frame.height > 2
+        }
+        guard hasOnScreenItems else {
             return [:]
         }
 

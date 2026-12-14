@@ -43,6 +43,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         coordinator.onShowFloatingBar = { [weak floatingBar] in
             floatingBar?.show()
         }
+        coordinator.onUpdateFloatingBar = { [weak floatingBar] in
+            floatingBar?.updateLayoutIfVisible()
+        }
         coordinator.onHideFloatingBar = { [weak floatingBar] in
             floatingBar?.hide()
         }

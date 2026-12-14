@@ -205,7 +205,9 @@ final class StatusBarSpacerEngine: NSObject {
         guard let button = item.button else { return }
         button.target = self
         button.action = #selector(handleMainToggleClick(_:))
-        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        // Fire immediately on leftMouseDown (matching native macOS Control Center / Wi-Fi popovers)
+        // for zero-latency open/close and zero mouseDown-vs-mouseUp race conditions.
+        button.sendAction(on: [.leftMouseDown, .rightMouseUp])
         button.toolTip = "MenuClear"
         updateMainToggleVisual()
     }
@@ -275,7 +277,7 @@ final class StatusBarSpacerEngine: NSObject {
             onMainLeftClick?()
             return
         }
-        if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
+        if event.type == .rightMouseUp || event.type == .rightMouseDown || event.modifierFlags.contains(.control) {
             onMainRightClick?(sender)
         } else if event.modifierFlags.contains(.option) {
             onMainOptionClick?()

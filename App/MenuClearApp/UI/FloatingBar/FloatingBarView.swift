@@ -47,7 +47,7 @@ struct FloatingBarView: View {
                 }
                 .padding(.horizontal, 6)
             } else if useTwoRows {
-                let columns = Array(repeating: GridItem(.fixed(34), spacing: 4), count: min(8, max(5, (hiddenItems.count + 1) / 2)))
+                let columns = Array(repeating: GridItem(.fixed(34), spacing: 4), count: min(10, max(5, (hiddenItems.count + 1) / 2)))
                 LazyVGrid(columns: columns, spacing: 4) {
                     ForEach(hiddenItems) { item in
                         iconButton(for: item)
@@ -89,6 +89,13 @@ struct FloatingBarView: View {
                     coordinator.collapseBar()
                     coordinator.openCommandPalette()
                 }
+                utilityButton(
+                    symbol: "xmark",
+                    active: false,
+                    helpText: String(localized: "floating.close")
+                ) {
+                    coordinator.collapseBar()
+                }
             }
         }
         .padding(.horizontal, 10)
@@ -120,7 +127,7 @@ struct FloatingBarView: View {
         .onHover { hovering in
             hoveredItemID = hovering ? item.id : (hoveredItemID == item.id ? nil : hoveredItemID)
         }
-        .help(item.displaySubtitle.isEmpty ? item.appName : "\(item.appName) · \(item.displaySubtitle)")
+        .help(item.displaySubtitle.isEmpty ? item.displayName : "\(item.displayName) · \(item.displaySubtitle)")
     }
 
     private func utilityButton(symbol: String, active: Bool, helpText: String, action: @escaping () -> Void) -> some View {

@@ -10,7 +10,9 @@ private final class NonActivatingGlassPanel: NSPanel {
 @MainActor
 final class FloatingBarPanelController {
     private var panel: NonActivatingGlassPanel?
+    private var hostingView: NSHostingView<FloatingBarView>?
     private weak var coordinator: MenuClearCoordinator?
+    private var visibilityGeneration: UInt64 = 0
 
     init(coordinator: MenuClearCoordinator) {
         self.coordinator = coordinator
@@ -21,12 +23,116 @@ final class FloatingBarPanelController {
         return panel.frame
     }
 
+    var isVisible: Bool {
+        panel?.isVisible ?? false
+    }
+
     func show() {
         guard let coordinator, let (screen, anchorX) = coordinator.spacerEngine.anchorScreenAndX() else { return }
 
-        let rootView = FloatingBarView(coordinator: coordinator)
-        let hosting = NSHostingView(rootView: rootView)
-        hosting.translatesAutoresizingMaskIntoConstraints = false
+        visibilityGeneration &+= 1
+        let hosting = ensureHostingView(coordinator: coordinator)
+        let targetFrame = computeTargetFrame(hosting: hosting, screen: screen, anchorX: anchorX, coordinator: coordinator)
+        let panel = ensurePanel(initialFrame: targetFrame, hosting: hosting)
+
+        if panel.isVisible && panel.alphaValue > 0.9 {
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0.14
+                ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                panel.animator().setFrame(targetFrame, display: true)
+            }
+            panel.orderFrontRegardless()
+            return
+        }
+
+        // Pure GPU-composited fade-in (avoids AppKit's slow ~250ms animated NSWindow setFrame resize timer)
+        panel.setFrame(targetFrame, display: true)
+        panel.alphaValue = 0
+        panel.orderFrontRegardless()
+
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.12
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            panel.animator().alphaValue = 1
+        }
+    }
+
+    func updateLayoutIfVisible() {
+        guard let panel, panel.isVisible,
+              let coordinator,
+              let hosting = hostingView,
+              let (screen, anchorX) = coordinator.spacerEngine.anchorScreenAndX() else {
+            return
+        }
+        let targetFrame = computeTargetFrame(hosting: hosting, screen: screen, anchorX: anchorX, coordinator: coordinator)
+        guard abs(targetFrame.width - panel.frame.width) > 2 || abs(targetFrame.height - panel.frame.height) > 2 else {
+            return
+        }
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0.14
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            panel.animator().setFrame(targetFrame, display: true)
+        }
+    }
+
+    func hide() {
+        guard let panel, panel.isVisible else { return }
+        visibilityGeneration &+= 1
+        let expectedGen = visibilityGeneration
+
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = 0.09
+            ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            panel.animator().alphaValue = 0
+        }, completionHandler: { [weak self, weak panel] in
+            Task { @MainActor in
+                guard let self, self.visibilityGeneration == expectedGen else { return }
+                panel?.orderOut(nil)
+            }
+        })
+    }
+
+    // MARK: - Helpers
+
+    private func ensureHostingView(coordinator: MenuClearCoordinator) -> NSHostingView<FloatingBarView> {
+        if let hostingView {
+            return hostingView
+        }
+        let view = NSHostingView(rootView: FloatingBarView(coordinator: coordinator))
+        view.translatesAutoresizingMaskIntoConstraints = false
+        self.hostingView = view
+        return view
+    }
+
+    private func ensurePanel(initialFrame: CGRect, hosting: NSHostingView<FloatingBarView>) -> NonActivatingGlassPanel {
+        if let panel {
+            if panel.contentView !== hosting {
+                panel.contentView = hosting
+            }
+            return panel
+        }
+        let p = NonActivatingGlassPanel(
+            contentRect: initialFrame,
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        p.level = .statusBar
+        p.isOpaque = false
+        p.backgroundColor = .clear
+        p.hasShadow = false
+        p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
+        p.contentView = hosting
+        self.panel = p
+        return p
+    }
+
+    private func computeTargetFrame(
+        hosting: NSHostingView<FloatingBarView>,
+        screen: NSScreen,
+        anchorX: CGFloat,
+        coordinator: MenuClearCoordinator
+    ) -> CGRect {
         hosting.layoutSubtreeIfNeeded()
         let fitting = hosting.fittingSize
         let panelSize = CGSize(
@@ -41,56 +147,11 @@ final class FloatingBarPanelController {
             hasNotch: screen.auxiliaryTopLeftArea != nil && screen.safeAreaInsets.top > 0
         )
 
-        let targetFrame = FloatingBarPositioner.frame(
+        return FloatingBarPositioner.frame(
             panelSize: panelSize,
             anchorX: anchorX,
             alignment: coordinator.config.floatingAlignment,
             display: displayGeometry
         )
-
-        if panel == nil {
-            let p = NonActivatingGlassPanel(
-                contentRect: targetFrame,
-                styleMask: [.borderless, .nonactivatingPanel],
-                backing: .buffered,
-                defer: false
-            )
-            p.level = .statusBar
-            p.isOpaque = false
-            p.backgroundColor = .clear
-            p.hasShadow = false
-            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-            panel = p
-        }
-
-        guard let panel else { return }
-        let alreadyVisible = panel.isVisible
-        panel.contentView = hosting
-        panel.setFrame(targetFrame, display: true)
-        if alreadyVisible {
-            panel.alphaValue = 1
-            panel.orderFrontRegardless()
-            return
-        }
-        panel.alphaValue = 0
-        panel.orderFrontRegardless()
-
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.18
-            ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            panel.animator().alphaValue = 1
-        }
-    }
-
-    func hide() {
-        guard let panel, panel.isVisible else { return }
-        NSAnimationContext.runAnimationGroup({ ctx in
-            ctx.duration = 0.12
-            panel.animator().alphaValue = 0
-        }, completionHandler: { [weak panel] in
-            Task { @MainActor in
-                panel?.orderOut(nil)
-            }
-        })
     }
 }
