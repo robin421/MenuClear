@@ -593,7 +593,7 @@ final class MenuClearCoordinator {
     }
 
     func checkForUpdates() async {
-        guard let url = URL(string: "https://menuclear.app/appcast.xml") else { return }
+        guard let url = URL(string: "https://api.github.com/repos/robin421/MenuClear/releases") else { return }
         lastUpdateResult = await updateChecker.checkForUpdates(
             feedURL: url,
             currentVersion: MenuClearCoreVersion.current

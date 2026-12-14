@@ -1,11 +1,11 @@
 cask "menuclear" do
   version "1.0.0-beta.1"
-  sha256 :no_check # Replace with `shasum -a 256 MenuClear-1.0.0-beta.1.dmg` on release
+  sha256 "5e755c9df68bd323d340ffd14da4494aca7413e5283e5153f2c348f610d8d94f"
 
-  url "https://github.com/menuclear/menuclear/releases/download/v#{version}/MenuClear-#{version}.dmg"
+  url "https://github.com/robin421/MenuClear/releases/download/v#{version}/MenuClear-#{version}.dmg"
   name "MenuClear"
-  desc "Zero-Screen-Recording native macOS menu bar manager with Liquid Glass Floating Bar"
-  homepage "https://menuclear.app/"
+  desc "Zero-Screen-Recording native macOS menu bar manager with Liquid Glass Floating Drawer"
+  homepage "https://github.com/robin421/MenuClear"
 
   depends_on macos: ">= :sequoia"
 

@@ -36,8 +36,8 @@ targets:
         CFBundleVersion: "1"
         LSMinimumSystemVersion: "15.0"
         LSUIElement: true
-        NSHumanReadableCopyright: "Copyright © 2026 MenuClear. All rights reserved."
-        SUFeedURL: "https://menuclear.app/appcast.xml"
+        NSHumanReadableCopyright: "Copyright © 2026 MenuClear Contributors. MIT License."
+        SUFeedURL: "https://api.github.com/repos/robin421/MenuClear/releases"
         SUEnableAutomaticChecks: true
     entitlements:
       path: App/MenuClearApp/Resources/MenuClear.entitlements
